@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weekly Schedule Planner</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Print-friendly layout settings */
+        @media print {
+            @page {
+                size: landscape;
+                margin: 8mm;
+            }
+            html, body {
+                background-color: #ffffff !important;
+                color: #0f172a !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                font-size: 10px !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-grid {
+                display: grid !important;
+                grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+                gap: 6px !important;
+                overflow: visible !important;
+            }
+            .day-column {
+                min-width: 0 !important;
+                width: auto !important;
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+                background-color: #ffffff !important;
+                break-inside: avoid;
+                padding: 6px !important;
+            }
+            .schedule-card {
+                padding: 4px 6px !important;
+                margin-bottom: 4px !important;
+                box-shadow: none !important;
+                opacity: 1 !important;
+                transform: none !important;
+            }
+        }
+
+        /* Smooth card filter transitions */
+        .schedule-card {
+            transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease, box-shadow 0.2s ease;
+        }
+        .schedule-card:hover {
+            transform: translateY(-2px);
+        }
+        .card-dimmed {
+            opacity: 0.2;
+            filter: grayscale(50%);
+            transform: scale(0.98);
+        }
+        .card-highlighted {
+            box-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.35);
+        }
+
+        /* Mobile horizontal snap scrolling when viewing all days */
+        @media (max-width: 1023px) {
+            .mobile-snap-container {
+                display: flex;
+                overflow-x: auto;
+                scroll-snap-type: x mandatory;
+                gap: 0.875rem;
+                padding-bottom: 0.75rem;
+                -webkit-overflow-scrolling: touch;
+            }
+            .mobile-snap-container > .day-column {
+                flex: 0 0 84vw;
+                max-width: 360px;
+                scroll-snap-align: start;
+            }
+        }
+
+        /* Clean custom scrollbars */
+        ::-webkit-scrollbar {
+            height: 6px;
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 font-sans antialiased min-h-screen flex flex-col transition-colors duration-200">
+
+    <!-- Header & Control Bar -->
+    <header class="bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md border-b border-slate-200 dark:border-zinc-800 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-[1640px] mx-auto px-4 sm:px-6 py-3.5 sm:py-4">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
+                <!-- Title & Subtitle -->
+                <div class="flex items-start sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-emerald-600 dark:bg-emerald-500 text-white shadow-sm shrink-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                        </span>
+                        <div>
+                            <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+                                Weekly Schedule Planner
+                            </h1>
+                            <p class="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 mt-0.5">
+                                Tap any category below to highlight or isolate specific routines across the week.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Mobile Theme Switcher Quick Button -->
+                    <button type="button" onclick="toggleTheme()" aria-label="Toggle color theme"
+                        class="lg:hidden p-2.5 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-700 transition shrink-0">
+                        <span class="theme-icon-sun hidden dark:inline">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                            </svg>
+                        </span>
+                        <span class="theme-icon-moon inline dark:hidden">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                            </svg>
+                        </span>
+                    </button>
+                </div>
+
+                <!-- Action Controls -->
+                <div class="flex flex-wrap items-center gap-2 no-print">
+                    <!-- Filter Mode Switcher: Highlight vs Isolate -->
+                    <div class="inline-flex rounded-xl bg-slate-100 dark:bg-zinc-800 p-1 border border-slate-200 dark:border-zinc-700" role="group">
+                        <button type="button" id="btnModeHighlight" onclick="setFilterMode('highlight')"
+                            class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white dark:bg-zinc-700 text-slate-900 dark:text-white shadow-sm transition">
+                            Highlight Mode
+                        </button>
+                        <button type="button" id="btnModeHide" onclick="setFilterMode('hide')"
+                            class="px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white transition">
+                            Isolate Mode
+                        </button>
+                    </div>
+
+                    <!-- Proportional Height Toggle -->
+                    <button type="button" id="btnProportional" onclick="toggleProportional()"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-700 transition shadow-sm"
+                        title="Adjust block height proportionally to time duration">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-teal-600 dark:text-teal-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h10M4 18h14" />
+                        </svg>
+                        <span id="proportionalLabel">Proportional Duration</span>
+                    </button>
+
+                    <!-- Desktop Dark/Light Mode Toggle -->
+                    <button type="button" onclick="toggleTheme()"
+                        class="hidden lg:inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-700 transition shadow-sm"
+                        title="Switch between Dark Mode and Light Mode">
+                        <span class="theme-icon-sun hidden dark:inline-flex items-center gap-1.5">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                            </svg>
+                            Light Mode
+                        </span>
+                        <span class="theme-icon-moon inline-flex dark:hidden items-center gap-1.5">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                            </svg>
+                            Dark Mode
+                        </span>
+                    </button>
+
+                    <!-- Print Button -->
+                    <button type="button" onclick="window.print()"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white transition shadow-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                        </svg>
+                        Print
+                    </button>
+                </div>
+            </div>
+
+            <!-- Interactive Category Legend & Filter Bar -->
+            <div class="mt-3.5 pt-3 border-t border-slate-100 dark:border-zinc-800">
+                <div id="legendContainer" class="flex lg:grid lg:grid-cols-9 gap-2 overflow-x-auto pb-1 lg:pb-0">
+                    <!-- Populated dynamically by JS -->
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content: 7-Column Weekly Grid -->
+    <main class="flex-1 max-w-[1640px] w-full mx-auto px-4 sm:px-6 py-5 sm:py-6">
+        
+        <!-- Mobile Day Switcher Pills -->
+        <div class="flex lg:hidden items-center gap-2 overflow-x-auto pb-3 mb-2 no-print" id="mobileDayTabs">
+            <!-- Populated dynamically by JS -->
+        </div>
+
+        <!-- 7-Day Columns Container -->
+        <div id="plannerGrid" class="print-grid mobile-snap-container lg:grid lg:grid-cols-7 lg:gap-3.5 lg:items-start">
+            <!-- SENIN - MINGGU columns populated by JS -->
+        </div>
+
+        <!-- Weekly Hours Allocation Summary -->
+        <section class="mt-7 bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200 dark:border-zinc-800 p-4 sm:p-5 shadow-sm no-print">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                <div>
+                    <h2 class="text-base font-bold text-slate-900 dark:text-white">Weekly Time Allocation</h2>
+                    <p class="text-xs text-slate-500 dark:text-zinc-400">Cumulative scheduled hours from Monday to Sunday (excluding overnight sleep blocks).</p>
+                </div>
+                <span id="totalActiveHoursBadge" class="inline-flex items-center px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-zinc-800 text-slate-800 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700 self-start sm:self-auto">
+                    Total Scheduled: -
+                </span>
+            </div>
+            
+            <!-- Proportional Progress Bar -->
+            <div id="allocationBar" class="w-full h-3.5 rounded-full overflow-hidden flex bg-slate-200 dark:bg-zinc-800 mb-4"></div>
+            
+            <!-- Category Breakdown Cards -->
+            <div id="summaryCards" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5"></div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white dark:bg-zinc-900 border-t border-slate-200 dark:border-zinc-800 py-4 px-4 text-center text-xs text-slate-500 dark:text-zinc-500 no-print">
+        Weekly Schedule Planner &bull; Built for focused study, thesis execution, Japanese mastery, and daily farm routines.
+    </footer>
+
+    <script>
+        /**
+         * Category Configuration & Bold Color Palette
+         * Zero purple, pink, or magenta tones. Uses Deep Teal/Cyan for Thesis & Portfolio.
+         */
+        const CATEGORIES = {
+            hijau: {
+                id: 'hijau',
+                label: 'Livestock & Home',
+                shortLabel: 'Livestock/Home',
+                cardBg: 'bg-emerald-50 dark:bg-emerald-950/60',
+                cardBorder: 'border-l-4 border-emerald-600 dark:border-emerald-500 border-y border-r border-emerald-200/80 dark:border-emerald-800/60',
+                titleText: 'text-emerald-950 dark:text-emerald-100',
+                timeText: 'text-emerald-700 dark:text-emerald-300',
+                badgeClass: 'bg-emerald-600/15 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300',
+                dotColor: 'bg-emerald-500',
+                barColor: 'bg-emerald-500',
+                ringClass: 'ring-2 ring-emerald-500'
+            },
+            biru: {
+                id: 'biru',
+                label: 'University',
+                shortLabel: 'University',
+                cardBg: 'bg-blue-50 dark:bg-blue-950/60',
+                cardBorder: 'border-l-4 border-blue-600 dark:border-blue-500 border-y border-r border-blue-200/80 dark:border-blue-800/60',
+                titleText: 'text-blue-950 dark:text-blue-100',
+                timeText: 'text-blue-700 dark:text-blue-300',
+                badgeClass: 'bg-blue-600/15 dark:bg-blue-500/20 text-blue-800 dark:text-blue-300',
+                dotColor: 'bg-blue-500',
+                barColor: 'bg-blue-500',
+                ringClass: 'ring-2 ring-blue-500'
+            },
+            merah: {
+                id: 'merah',
+                label: 'Japanese Course',
+                shortLabel: 'JP Course',
+                cardBg: 'bg-red-50 dark:bg-red-950/60',
+                cardBorder: 'border-l-4 border-red-600 dark:border-red-500 border-y border-r border-red-200/80 dark:border-red-800/60',
+                titleText: 'text-red-950 dark:text-red-100',
+                timeText: 'text-red-700 dark:text-red-300',
+                badgeClass: 'bg-red-600/15 dark:bg-red-500/20 text-red-800 dark:text-red-300',
+                dotColor: 'bg-red-500',
+                barColor: 'bg-red-500',
+                ringClass: 'ring-2 ring-red-500'
+            },
+            kuning: {
+                id: 'kuning',
+                label: 'Japanese Self-Study',
+                shortLabel: 'JP Self-Study',
+                cardBg: 'bg-amber-50 dark:bg-amber-950/55',
+                cardBorder: 'border-l-4 border-amber-500 border-y border-r border-amber-200/80 dark:border-amber-800/60',
+                titleText: 'text-amber-950 dark:text-amber-100',
+                timeText: 'text-amber-800 dark:text-amber-300',
+                badgeClass: 'bg-amber-500/20 text-amber-900 dark:text-amber-300',
+                dotColor: 'bg-amber-500',
+                barColor: 'bg-amber-500',
+                ringClass: 'ring-2 ring-amber-500'
+            },
+            teal: {
+                id: 'teal',
+                label: 'Thesis & Portfolio',
+                shortLabel: 'Thesis/Portfolio',
+                cardBg: 'bg-teal-50 dark:bg-teal-950/60',
+                cardBorder: 'border-l-4 border-teal-600 dark:border-cyan-500 border-y border-r border-teal-200/80 dark:border-teal-800/60',
+                titleText: 'text-teal-950 dark:text-cyan-50',
+                timeText: 'text-teal-700 dark:text-cyan-300',
+                badgeClass: 'bg-teal-600/15 dark:bg-cyan-500/20 text-teal-800 dark:text-cyan-300',
+                dotColor: 'bg-teal-500 dark:bg-cyan-400',
+                barColor: 'bg-teal-500 dark:bg-cyan-500',
+                ringClass: 'ring-2 ring-teal-500 dark:ring-cyan-400'
+            },
+            abu: {
+                id: 'abu',
+                label: 'Meals & Rest',
+                shortLabel: 'Meals/Rest',
+                cardBg: 'bg-slate-200/70 dark:bg-zinc-800/80',
+                cardBorder: 'border-l-4 border-slate-500 dark:border-zinc-500 border-y border-r border-slate-300/80 dark:border-zinc-700/80',
+                titleText: 'text-slate-900 dark:text-zinc-100',
+                timeText: 'text-slate-600 dark:text-zinc-400',
+                badgeClass: 'bg-slate-500/15 dark:bg-zinc-700 text-slate-700 dark:text-zinc-300',
+                dotColor: 'bg-slate-500',
+                barColor: 'bg-slate-500',
+                ringClass: 'ring-2 ring-slate-400'
+            },
+            oranye: {
+                id: 'oranye',
+                label: 'Gaming',
+                shortLabel: 'Gaming',
+                cardBg: 'bg-orange-50 dark:bg-orange-950/60',
+                cardBorder: 'border-l-4 border-orange-600 dark:border-orange-500 border-y border-r border-orange-200/80 dark:border-orange-800/60',
+                titleText: 'text-orange-950 dark:text-orange-100',
+                timeText: 'text-orange-700 dark:text-orange-300',
+                badgeClass: 'bg-orange-600/15 dark:bg-orange-500/20 text-orange-800 dark:text-orange-300',
+                dotColor: 'bg-orange-500',
+                barColor: 'bg-orange-500',
+                ringClass: 'ring-2 ring-orange-500'
+            },
+            hitam: {
+                id: 'hitam',
+                label: 'Sleep',
+                shortLabel: 'Sleep',
+                cardBg: 'bg-zinc-900 dark:bg-black',
+                cardBorder: 'border-l-4 border-zinc-400 dark:border-zinc-500 border-y border-r border-zinc-800 dark:border-zinc-800',
+                titleText: 'text-zinc-100',
+                timeText: 'text-zinc-400',
+                badgeClass: 'bg-zinc-800 text-zinc-300 border border-zinc-700',
+                dotColor: 'bg-zinc-900 dark:bg-zinc-400',
+                barColor: 'bg-zinc-800',
+                ringClass: 'ring-2 ring-zinc-400'
+            }
+        };
+
+        /**
+         * Exact Schedule Data (Indonesian day headers and activity descriptions preserved)
+         */
+        const WEEKLY_SCHEDULE = [
+            {
+                day: 'SENIN',
+                items: [
+                    { time: '05.30-06.30', title: 'Sapi pagi', category: 'hijau' },
+                    { time: '06.30-07.15', title: 'Mandi + sarapan, berangkat', category: 'abu' },
+                    { time: '08.00-10.00', title: 'Kelas Regulasi Keamanan Jaringan', category: 'biru' },
+                    { time: '10.15-12.00', title: 'Tugas/skripsi (perpustakaan)', category: 'teal' },
+                    { time: '12.00-13.30', title: 'Makan siang + istirahat', category: 'abu' },
+                    { time: '13.30-14.00', title: 'Jepang: kosakata + kuis kana', category: 'kuning' },
+                    { time: '14.30-15.30', title: 'Kelas AlQuran', category: 'biru' },
+                    { time: '15.30-16.15', title: 'Pulang', category: 'abu' },
+                    { time: '16.15-17.30', title: 'Sapi sore', category: 'hijau' },
+                    { time: '17.30-18.00', title: 'Mandi + berangkat kursus', category: 'abu' },
+                    { time: '18.30-20.00', title: 'Kursus bahasa Jepang', category: 'merah' },
+                    { time: '20.00-20.30', title: 'Pulang', category: 'abu' },
+                    { time: '20.30-21.00', title: 'Makan malam', category: 'abu' },
+                    { time: '21.00-21.30', title: 'Jepang: ulang materi + baca keras', category: 'kuning' },
+                    { time: '21.30-22.00', title: 'Santai', category: 'abu' },
+                    { time: '22.00', title: 'Tidur', category: 'hitam' }
+                ]
+            },
+            {
+                day: 'SELASA',
+                items: [
+                    { time: '05.30-06.30', title: 'Sapi pagi', category: 'hijau' },
+                    { time: '06.30-07.15', title: 'Mandi + sarapan, berangkat', category: 'abu' },
+                    { time: '08.00-10.00', title: 'Kelas Film Animation', category: 'biru' },
+                    { time: '10.15-12.00', title: 'Skripsi (perpustakaan)', category: 'teal' },
+                    { time: '12.00-13.00', title: 'Makan siang + istirahat', category: 'abu' },
+                    { time: '13.00-15.00', title: 'Kelas Game Technology', category: 'biru' },
+                    { time: '15.00-15.45', title: 'Pulang', category: 'abu' },
+                    { time: '15.45-17.30', title: 'Sapi sore', category: 'hijau' },
+                    { time: '17.30-18.00', title: 'Mandi + berangkat kursus', category: 'abu' },
+                    { time: '18.30-20.00', title: 'Kursus bahasa Jepang', category: 'merah' },
+                    { time: '20.00-20.30', title: 'Pulang', category: 'abu' },
+                    { time: '20.30-21.00', title: 'Makan malam', category: 'abu' },
+                    { time: '21.00-21.30', title: 'Jepang: ulang + baca keras', category: 'kuning' },
+                    { time: '21.30-22.00', title: 'Santai', category: 'abu' },
+                    { time: '22.00', title: 'Tidur', category: 'hitam' }
+                ]
+            },
+            {
+                day: 'RABU',
+                items: [
+                    { time: '06.00-07.00', title: 'Sapi pagi', category: 'hijau' },
+                    { time: '07.00-08.00', title: 'Mandi + sarapan', category: 'abu' },
+                    { time: '08.00-10.30', title: 'Skripsi (blok terdalam)', category: 'teal' },
+                    { time: '10.45-11.15', title: 'Jepang: kosakata + kuis kana', category: 'kuning' },
+                    { time: '11.30-13.30', title: 'Makan siang + istirahat (nyuci baju 12.30-13.00)', category: 'abu' },
+                    { time: '13.30-15.15', title: 'Side project/portofolio', category: 'teal' },
+                    { time: '15.15-17.15', title: 'Sapi sore', category: 'hijau' },
+                    { time: '17.15-17.50', title: 'Mandi + berangkat kursus', category: 'abu' },
+                    { time: '18.30-20.00', title: 'Kursus bahasa Jepang', category: 'merah' },
+                    { time: '20.00-20.30', title: 'Pulang', category: 'abu' },
+                    { time: '20.30-21.00', title: 'Makan malam', category: 'abu' },
+                    { time: '21.00-21.30', title: 'Jepang: ulang + baca keras', category: 'kuning' },
+                    { time: '21.30-22.00', title: 'Santai', category: 'abu' },
+                    { time: '22.00', title: 'Tidur', category: 'hitam' }
+                ]
+            },
+            {
+                day: 'KAMIS',
+                items: [
+                    { time: '05.30-06.30', title: 'Sapi pagi', category: 'hijau' },
+                    { time: '06.30-07.15', title: 'Mandi + sarapan, berangkat', category: 'abu' },
+                    { time: '08.00-10.00', title: 'Kelas Internet of Things', category: 'biru' },
+                    { time: '10.15-12.00', title: 'Skripsi (perpustakaan)', category: 'teal' },
+                    { time: '12.00-13.00', title: 'Makan siang + istirahat', category: 'abu' },
+                    { time: '13.00-14.15', title: 'Side project/portofolio', category: 'teal' },
+                    { time: '14.15-15.00', title: 'Pulang', category: 'abu' },
+                    { time: '15.00-15.30', title: 'Jepang: kosakata + kuis kana', category: 'kuning' },
+                    { time: '15.45-17.30', title: 'Sapi sore', category: 'hijau' },
+                    { time: '17.30-18.00', title: 'Mandi + berangkat kursus', category: 'abu' },
+                    { time: '18.30-20.00', title: 'Kursus bahasa Jepang', category: 'merah' },
+                    { time: '20.00-20.30', title: 'Pulang', category: 'abu' },
+                    { time: '20.30-21.00', title: 'Makan malam', category: 'abu' },
+                    { time: '21.00-21.30', title: 'Jepang: ulang + baca keras', category: 'kuning' },
+                    { time: '21.30-22.00', title: 'Santai', category: 'abu' },
+                    { time: '22.00', title: 'Tidur', category: 'hitam' }
+                ]
+            },
+            {
+                day: 'JUMAT',
+                items: [
+                    { time: '06.00-07.00', title: 'Sapi pagi', category: 'hijau' },
+                    { time: '07.00-08.00', title: 'Mandi + sarapan', category: 'abu' },
+                    { time: '08.00-10.00', title: 'Skripsi', category: 'teal' },
+                    { time: '10.00-10.30', title: 'Jepang: kosakata + kuis kana', category: 'kuning' },
+                    { time: '10.30-13.30', title: 'Makan siang + istirahat (fleksibel)', category: 'abu' },
+                    { time: '13.30-15.15', title: 'Tugas/portofolio', category: 'teal' },
+                    { time: '15.15-17.15', title: 'Sapi sore', category: 'hijau' },
+                    { time: '17.15-17.50', title: 'Mandi + berangkat kursus', category: 'abu' },
+                    { time: '18.30-20.00', title: 'Kursus bahasa Jepang', category: 'merah' },
+                    { time: '20.00-20.30', title: 'Pulang', category: 'abu' },
+                    { time: '20.30-21.00', title: 'Makan malam', category: 'abu' },
+                    { time: '21.00-21.30', title: 'Jepang: review ringan', category: 'kuning' },
+                    { time: '21.30-22.30', title: 'Gaming', category: 'oranye' },
+                    { time: '22.30', title: 'Tidur', category: 'hitam' }
+                ]
+            },
+            {
+                day: 'SABTU',
+                items: [
+                    { time: '06.00-07.00', title: 'Sapi pagi', category: 'hijau' },
+                    { time: '07.00-08.00', title: 'Mandi + sarapan', category: 'abu' },
+                    { time: '08.00-09.00', title: 'Jepang: kosakata + baca keras + kuis kana', category: 'kuning' },
+                    { time: '09.00-11.30', title: 'Skripsi/portofolio', category: 'teal' },
+                    { time: '11.30-13.30', title: 'Makan siang + istirahat (nyuci baju 12.30-13.00)', category: 'abu' },
+                    { time: '13.30-15.15', title: 'Bebas (gaming atau side project)', category: 'oranye' },
+                    { time: '15.15-17.15', title: 'Sapi sore', category: 'hijau' },
+                    { time: '17.15-18.00', title: 'Mandi', category: 'abu' },
+                    { time: '18.00-19.30', title: 'Makan malam + santai', category: 'abu' },
+                    { time: '19.30-20.15', title: 'Jepang: review pelajaran minggu ini', category: 'kuning' },
+                    { time: '20.15-22.30', title: 'Gaming', category: 'oranye' },
+                    { time: '22.30', title: 'Tidur', category: 'hitam' }
+                ]
+            },
+            {
+                day: 'MINGGU',
+                items: [
+                    { time: '06.00-07.00', title: 'Sapi pagi', category: 'hijau' },
+                    { time: '07.00-08.00', title: 'Mandi + sarapan', category: 'abu' },
+                    { time: '08.00-09.00', title: 'Jepang: review mingguan + kuis kana', category: 'kuning' },
+                    { time: '09.00-11.00', title: 'Skripsi ringan (opsional)', category: 'teal' },
+                    { time: '11.00-13.30', title: 'Makan siang + istirahat', category: 'abu' },
+                    { time: '13.30-15.15', title: 'Bebas (gaming)', category: 'oranye' },
+                    { time: '15.15-17.15', title: 'Sapi sore', category: 'hijau' },
+                    { time: '17.15-18.00', title: 'Mandi', category: 'abu' },
+                    { time: '18.00-20.00', title: 'Makan malam + bebas', category: 'abu' },
+                    { time: '20.00-20.30', title: 'Rencana minggu depan', category: 'teal' },
+                    { time: '20.30-22.00', title: 'Santai/gaming', category: 'oranye' },
+                    { time: '22.00', title: 'Tidur', category: 'hitam' }
+                ]
+            }
+        ];
+
+        // Application State
+        let selectedCategory = null; // null means 'All'
+        let filterMode = 'highlight'; // 'highlight' or 'hide'
+        let isProportional = true;
+        let activeMobileDay = 'ALL';
+
+        /**
+         * Toggle Dark Mode / Light Mode
+         */
+        function toggleTheme() {
+            const htmlEl = document.documentElement;
+            htmlEl.classList.toggle('dark');
+        }
+
+        /**
+         * Calculate duration in minutes from time string e.g. "05.30-06.30"
+         */
+        function calculateDurationMinutes(timeStr) {
+            if (!timeStr.includes('-')) return 0;
+            try {
+                const [startStr, endStr] = timeStr.split('-');
+                const [sH, sM] = startStr.trim().split('.').map(Number);
+                const [eH, eM] = endStr.trim().split('.').map(Number);
+                const startMins = sH * 60 + sM;
+                const endMins = eH * 60 + eM;
+                return Math.max(0, endMins - startMins);
+            } catch (e) {
+                return 30;
+            }
+        }
+
+        /**
+         * Format minutes into concise English hour string (e.g. "14h 30m" or "14h")
+         */
+        function formatHours(totalMinutes) {
+            const hours = Math.floor(totalMinutes / 60);
+            const mins = totalMinutes % 60;
+            if (hours === 0) return `${mins}m`;
+            if (mins === 0) return `${hours}h`;
+            return `${hours}h ${mins}m`;
+        }
+
+        /**
+         * Compute total weekly minutes per category
+         */
+        function computeCategoryTotals() {
+            const totals = {};
+            Object.keys(CATEGORIES).forEach(key => {
+                totals[key] = 0;
+            });
+
+            WEEKLY_SCHEDULE.forEach(dayObj => {
+                dayObj.items.forEach(item => {
+                    const mins = calculateDurationMinutes(item.time);
+                    totals[item.category] = (totals[item.category] || 0) + mins;
+                });
+            });
+
+            return totals;
+        }
+
+        /**
+         * Render Interactive Category Filter & Legend Bar
+         */
+        function renderLegend() {
+            const container = document.getElementById('legendContainer');
+            const totals = computeCategoryTotals();
+            container.innerHTML = '';
+
+            // "All" Reset Pill
+            const isAllSelected = selectedCategory === null;
+            const allBtn = document.createElement('button');
+            allBtn.type = 'button';
+            allBtn.onclick = () => selectCategory(null);
+            allBtn.className = `flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold shrink-0 transition border ${
+                isAllSelected
+                    ? 'bg-slate-900 dark:bg-white text-white dark:text-zinc-950 border-slate-900 dark:border-white shadow-sm'
+                    : 'bg-slate-50 dark:bg-zinc-800/80 text-slate-600 dark:text-zinc-300 border-slate-200 dark:border-zinc-700 hover:bg-slate-100 dark:hover:bg-zinc-800'
+            }`;
+            allBtn.innerHTML = `<span>All</span>`;
+            container.appendChild(allBtn);
+
+            // Category Pills
+            Object.values(CATEGORIES).forEach(cat => {
+                const isSelected = selectedCategory === cat.id;
+                const totalMins = totals[cat.id];
+                const durationText = cat.id === 'hitam' ? '22.00+' : formatHours(totalMins);
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => selectCategory(cat.id);
+                
+                const stateStyle = isSelected
+                    ? `${cat.ringClass} font-bold shadow-sm`
+                    : (selectedCategory ? 'opacity-45 hover:opacity-90' : 'hover:opacity-95');
+
+                btn.className = `flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-left transition-all shrink-0 border border-slate-200/80 dark:border-zinc-800 ${cat.cardBg} ${cat.titleText} ${stateStyle}`;
+                
+                btn.innerHTML = `
+                    <div class="flex items-center gap-1.5 min-w-0">
+                        <span class="w-2.5 h-2.5 rounded-full shrink-0 ${cat.dotColor}"></span>
+                        <span class="text-xs font-semibold truncate">${cat.shortLabel}</span>
+                    </div>
+                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md shrink-0 ${cat.badgeClass}">
+                        ${durationText}
+                    </span>
+                `;
+                container.appendChild(btn);
+            });
+        }
+
+        /**
+         * Render Mobile Day Switcher Pills
+         */
+        function renderMobileDayTabs() {
+            const container = document.getElementById('mobileDayTabs');
+            container.innerHTML = '';
+
+            const allBtn = document.createElement('button');
+            allBtn.type = 'button';
+            allBtn.textContent = 'All Days';
+            allBtn.onclick = () => {
+                activeMobileDay = 'ALL';
+                renderMobileDayTabs();
+                renderPlannerGrid();
+            };
+            allBtn.className = `px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 transition ${
+                activeMobileDay === 'ALL'
+                    ? 'bg-emerald-600 text-white shadow-sm'
+                    : 'bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-zinc-800'
+            }`;
+            container.appendChild(allBtn);
+
+            WEEKLY_SCHEDULE.forEach(d => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = d.day;
+                btn.onclick = () => {
+                    activeMobileDay = d.day;
+                    renderMobileDayTabs();
+                    renderPlannerGrid();
+                };
+                btn.className = `px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 transition ${
+                    activeMobileDay === d.day
+                        ? 'bg-emerald-600 text-white shadow-sm'
+                        : 'bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-zinc-800'
+                }`;
+                container.appendChild(btn);
+            });
+        }
+
+        /**
+         * Render Main 7-Column Weekly Grid
+         */
+        function renderPlannerGrid() {
+            const grid = document.getElementById('plannerGrid');
+            grid.innerHTML = '';
+
+            // Toggle between horizontal snap scroll (All Days on mobile) vs single day full-width focus
+            if (activeMobileDay === 'ALL') {
+                grid.className = 'print-grid mobile-snap-container lg:grid lg:grid-cols-7 lg:gap-3.5 lg:items-start';
+            } else {
+                grid.className = 'print-grid grid grid-cols-1 gap-3.5 items-start';
+            }
+
+            WEEKLY_SCHEDULE.forEach(dayObj => {
+                if (activeMobileDay !== 'ALL' && activeMobileDay !== dayObj.day) {
+                    return;
+                }
+
+                const col = document.createElement('div');
+                col.className = 'day-column bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200 dark:border-zinc-800 shadow-sm p-3 flex flex-col';
+
+                const isWeekend = dayObj.day === 'SABTU' || dayObj.day === 'MINGGU';
+                const headerBg = isWeekend
+                    ? 'bg-amber-500/10 dark:bg-amber-500/10 border-amber-500/30'
+                    : 'bg-slate-100 dark:bg-zinc-800/90 border-slate-200 dark:border-zinc-700/80';
+                const dayTitleColor = isWeekend
+                    ? 'text-amber-700 dark:text-amber-400'
+                    : 'text-slate-900 dark:text-white';
+
+                let cardsHtml = '';
+                let visibleCount = 0;
+
+                dayObj.items.forEach(item => {
+                    const cat = CATEGORIES[item.category];
+                    const mins = calculateDurationMinutes(item.time);
+                    const isMatch = !selectedCategory || selectedCategory === item.category;
+
+                    if (!isMatch && filterMode === 'hide') {
+                        return;
+                    }
+
+                    visibleCount++;
+                    const filterStateClass = selectedCategory
+                        ? (isMatch ? `card-highlighted ${cat.ringClass}` : 'card-dimmed')
+                        : '';
+
+                    let minHeightStyle = '';
+                    if (isProportional && mins > 0) {
+                        const calcHeight = Math.min(130, Math.max(48, Math.round(40 + mins * 0.36)));
+                        minHeightStyle = `min-height: ${calcHeight}px;`;
+                    }
+
+                    cardsHtml += `
+                        <div class="schedule-card rounded-xl p-2.5 mb-2 last:mb-0 ${cat.cardBg} ${cat.cardBorder} ${filterStateClass} flex flex-col justify-between"
+                             style="${minHeightStyle}">
+                            <div class="flex items-center justify-between gap-1 mb-1">
+                                <span class="text-[11px] font-bold tracking-tight ${cat.timeText}">
+                                    ${item.time}
+                                </span>
+                                ${mins > 0 ? `<span class="text-[10px] font-semibold opacity-80 ${cat.timeText}">${mins}m</span>` : ''}
+                            </div>
+                            <div class="text-xs font-semibold leading-snug ${cat.titleText}">
+                                ${item.title}
+                            </div>
+                            <div class="mt-1.5 flex items-center justify-between">
+                                <span class="inline-block text-[9.5px] font-bold px-1.5 py-0.5 rounded-md ${cat.badgeClass}">
+                                    ${cat.shortLabel}
+                                </span>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                if (visibleCount === 0) {
+                    cardsHtml = `
+                        <div class="py-8 px-3 text-center text-xs text-slate-400 dark:text-zinc-500 italic border border-dashed border-slate-200 dark:border-zinc-800 rounded-xl">
+                            No activities for this category.
+                        </div>
+                    `;
+                }
+
+                col.innerHTML = `
+                    <div class="rounded-xl px-3 py-2.5 mb-3 border ${headerBg} flex items-center justify-between">
+                        <h2 class="text-sm font-extrabold tracking-wider ${dayTitleColor}">${dayObj.day}</h2>
+                        <span class="text-[10px] font-semibold text-slate-500 dark:text-zinc-400">${dayObj.items.length} blocks</span>
+                    </div>
+                    <div class="flex flex-col">
+                        ${cardsHtml}
+                    </div>
+                `;
+
+                grid.appendChild(col);
+            });
+        }
+
+        /**
+         * Render Weekly Hours Breakdown Bar & Cards
+         */
+        function renderSummary() {
+            const totals = computeCategoryTotals();
+            const activeCategories = ['hijau', 'biru', 'merah', 'kuning', 'teal', 'abu', 'oranye'];
+            
+            let grandTotalMins = 0;
+            activeCategories.forEach(id => {
+                grandTotalMins += totals[id];
+            });
+
+            document.getElementById('totalActiveHoursBadge').textContent = 
+                `Total Scheduled: ${formatHours(grandTotalMins)}`;
+
+            const barContainer = document.getElementById('allocationBar');
+            const cardsContainer = document.getElementById('summaryCards');
+            barContainer.innerHTML = '';
+            cardsContainer.innerHTML = '';
+
+            activeCategories.forEach(id => {
+                const cat = CATEGORIES[id];
+                const mins = totals[id];
+                const pct = grandTotalMins > 0 ? ((mins / grandTotalMins) * 100).toFixed(1) : 0;
+
+                const seg = document.createElement('div');
+                seg.style.width = `${pct}%`;
+                seg.className = `${cat.barColor} h-full transition-all duration-500 cursor-pointer hover:opacity-80`;
+                seg.title = `${cat.label}: ${formatHours(mins)} (${pct}%)`;
+                seg.onclick = () => selectCategory(id);
+                barContainer.appendChild(seg);
+
+                const card = document.createElement('div');
+                card.onclick = () => selectCategory(id);
+                card.className = `cursor-pointer rounded-xl p-3 border border-slate-200/80 dark:border-zinc-800 ${cat.cardBg} hover:opacity-90 transition`;
+                card.innerHTML = `
+                    <div class="flex items-center gap-1.5 mb-1">
+                        <span class="w-2.5 h-2.5 rounded-full shrink-0 ${cat.dotColor}"></span>
+                        <span class="text-xs font-bold ${cat.titleText} truncate">${cat.label}</span>
+                    </div>
+                    <div class="flex items-baseline justify-between mt-1.5">
+                        <span class="text-sm font-extrabold ${cat.titleText}">${formatHours(mins)}</span>
+                        <span class="text-[11px] font-bold ${cat.timeText}">${pct}%</span>
+                    </div>
+                `;
+                cardsContainer.appendChild(card);
+            });
+        }
+
+        /**
+         * Select or Toggle Category Filter
+         */
+        function selectCategory(catId) {
+            if (catId === null || selectedCategory === catId) {
+                selectedCategory = null;
+            } else {
+                selectedCategory = catId;
+            }
+            renderLegend();
+            renderPlannerGrid();
+        }
+
+        /**
+         * Switch Filter Mode ('highlight' vs 'hide')
+         */
+        function setFilterMode(mode) {
+            filterMode = mode;
+            const btnHighlight = document.getElementById('btnModeHighlight');
+            const btnHide = document.getElementById('btnModeHide');
+
+            const activeClass = 'px-3 py-1.5 text-xs font-semibold rounded-lg bg-white dark:bg-zinc-700 text-slate-900 dark:text-white shadow-sm transition';
+            const inactiveClass = 'px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white transition';
+
+            if (mode === 'highlight') {
+                btnHighlight.className = activeClass;
+                btnHide.className = inactiveClass;
+            } else {
+                btnHide.className = activeClass;
+                btnHighlight.className = inactiveClass;
+            }
+            renderPlannerGrid();
+        }
+
+        /**
+         * Toggle Proportional Card Height vs Compact View
+         */
+        function toggleProportional() {
+            isProportional = !isProportional;
+            const label = document.getElementById('proportionalLabel');
+            label.textContent = isProportional ? 'Proportional Duration' : 'Compact View';
+            renderPlannerGrid();
+        }
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', () => {
+            renderLegend();
+            renderMobileDayTabs();
+            renderPlannerGrid();
+            renderSummary();
+        });
+    </script>
+</body>
+</html>
