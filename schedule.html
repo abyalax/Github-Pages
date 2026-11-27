@@ -26,6 +26,7 @@
     </script>
     <style>
         /* Print-friendly layout settings */
+        /* biome-ignore lint/complexity/noImportantStyles: !important is necessary for print styles to override user agent styles */
         @media print {
             @page {
                 size: landscape;
@@ -180,6 +181,7 @@
                             class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-emerald-600 dark:bg-emerald-500 text-white shadow-sm shrink-0">
                             <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
                                 stroke="currentColor" stroke-width="2.2">
+                                <title>Calendar icon</title>
                                 <path stroke-linecap="round" stroke-linejoin="round"
                                     d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                             </svg>
@@ -602,6 +604,7 @@
 
         /**
          * Toggle Dark Mode / Light Mode
+         * biome-ignore lint/correctness/noUnusedVariables: Called from inline onclick handlers
          */
         function toggleTheme() {
             const htmlEl = document.documentElement;
@@ -757,7 +760,7 @@
             const dayColumns = grid.querySelectorAll('.day-column');
 
             dayColumns.forEach(col => {
-                if (parseInt(col.dataset.dayIndex) === index) {
+                if (Number.parseInt(col.dataset.dayIndex, 10) === index) {
                     const scrollLeft = col.offsetLeft - 16;
                     grid.scrollTo({
                         left: scrollLeft,
@@ -935,6 +938,7 @@
 
         /**
          * Task Search Functionality
+         * biome-ignore lint/correctness/noUnusedVariables: Called from inline onclick handlers
          */
         function toggleSearch() {
             const searchBarBelowHeader = document.getElementById('searchBarBelowHeader');
@@ -949,6 +953,7 @@
 
         /**
          * Manual Header Toggle Functionality
+         * biome-ignore lint/correctness/noUnusedVariables: Called from inline onclick handlers
          */
         function toggleHeader() {
             const header = document.getElementById('mainHeader');
@@ -988,6 +993,7 @@
             renderPlannerGrid();
         }
 
+        // biome-ignore lint/correctness/noUnusedVariables: Called from inline onclick handlers
         function clearTaskSearch() {
             const searchInput = document.getElementById('taskSearchInput');
             searchInput.value = '';
