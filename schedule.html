@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" class="dark">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    
+
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -30,22 +31,27 @@
                 size: landscape;
                 margin: 8mm;
             }
-            html, body {
+
+            html,
+            body {
                 background-color: #ffffff !important;
                 color: #0f172a !important;
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
                 font-size: 10px !important;
             }
+
             .no-print {
                 display: none !important;
             }
+
             .print-grid {
                 display: grid !important;
                 grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
                 gap: 6px !important;
                 overflow: visible !important;
             }
+
             .day-column {
                 min-width: 0 !important;
                 width: auto !important;
@@ -55,6 +61,7 @@
                 break-inside: avoid;
                 padding: 6px !important;
             }
+
             .schedule-card {
                 padding: 4px 6px !important;
                 margin-bottom: 4px !important;
@@ -68,14 +75,17 @@
         .schedule-card {
             transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease, box-shadow 0.2s ease;
         }
+
         .schedule-card:hover {
             transform: translateY(-2px);
         }
+
         .card-dimmed {
             opacity: 0.2;
             filter: grayscale(50%);
             transform: scale(0.98);
         }
+
         .card-highlighted {
             box-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.35);
         }
@@ -89,48 +99,94 @@
                 gap: 0.875rem;
                 padding-bottom: 0.75rem;
                 -webkit-overflow-scrolling: touch;
+                scroll-behavior: smooth;
             }
-            .mobile-snap-container > .day-column {
+
+            .mobile-snap-container>.day-column {
                 flex: 0 0 84vw;
                 max-width: 360px;
                 scroll-snap-align: start;
             }
         }
 
-        /* Clean custom scrollbars */
+        /* Hide all scrollbars */
         ::-webkit-scrollbar {
-            height: 6px;
-            width: 6px;
+            display: none;
+            -ms-overflow-style: none;
+            scrollbar-width: none;
         }
-        ::-webkit-scrollbar-track {
-            background: transparent;
+
+        * {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
         }
-        .dark ::-webkit-scrollbar-thumb {
-            background: #334155;
-            border-radius: 4px;
+
+        /* Header collapse/expand transitions */
+        .header-full {
+            max-height: 250px;
+            opacity: 1;
+            transform: translateY(0);
+            transition: max-height 0.6s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1), transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
         }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 4px;
+
+        .header-collapsed {
+            max-height: 44px;
+            opacity: 1;
+            transform: translateY(0);
+            transition: max-height 0.6s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1), transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .header-collapsed>div {
+            padding-top: 0.25rem !important;
+            padding-bottom: 0.25rem !important;
+            transition: padding 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .header-full>div {
+            transition: padding 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .header-content-full {
+            display: block;
+            opacity: 1;
+            transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .header-content-collapsed {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .header-collapsed .header-content-full {
+            display: none;
+            opacity: 0;
         }
     </style>
 </head>
-<body class="bg-slate-100 dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 font-sans antialiased min-h-screen flex flex-col transition-colors duration-200">
+
+<body
+    class="bg-slate-100 dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 font-sans antialiased min-h-screen flex flex-col transition-colors duration-200">
 
     <!-- Header & Control Bar -->
-    <header class="bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md border-b border-slate-200 dark:border-zinc-800 sticky top-0 z-30 shadow-sm">
-        <div class="max-w-[1640px] mx-auto px-4 sm:px-6 py-3.5 sm:py-4">
-            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
+    <header id="mainHeader"
+        class="header-full bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md border-b border-slate-200 dark:border-zinc-800 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-[1640px] mx-auto px-4 sm:px-6 py-3 sm:py-3">
+            <div class="header-content-full flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
                 <!-- Title & Subtitle -->
                 <div class="flex items-start sm:items-center justify-between gap-3">
                     <div class="flex items-center gap-3">
-                        <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-emerald-600 dark:bg-emerald-500 text-white shadow-sm shrink-0">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        <span
+                            class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-emerald-600 dark:bg-emerald-500 text-white shadow-sm shrink-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor" stroke-width="2.2">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                             </svg>
                         </span>
                         <div>
-                            <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+                            <h1
+                                class="text-lg sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
                                 Weekly Schedule Planner
                             </h1>
                             <p class="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 mt-0.5">
@@ -138,78 +194,77 @@
                             </p>
                         </div>
                     </div>
+                    <div class="flex flex-col items-end gap-2">
+                        <div class="flex items-center gap-2">
+                            <!-- Mobile Theme Switcher Quick Button -->
+                            <button type="button" onclick="toggleTheme()" aria-label="Toggle color theme"
+                                class="lg:hidden p-2.5 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-700 transition shrink-0">
+                                <span class="theme-icon-sun hidden dark:inline">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-amber-400" fill="none"
+                                        viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                                    </svg>
+                                </span>
+                                <span class="theme-icon-moon inline dark:hidden">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-700" fill="none"
+                                        viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                                    </svg>
+                                </span>
+                            </button>
+                            <button type="button" id="toggleSearchBtn" onclick="toggleSearch()"
+                                class="p-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-700 transition shadow-sm">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
+                                    stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                </svg>
+                            </button>
+                            <button type="button" id="clearSearchBtn" onclick="clearTaskSearch()"
+                                class="hidden px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-700 transition shadow-sm">
+                                Clear
+                            </button>
+                        </div>
 
-                    <!-- Mobile Theme Switcher Quick Button -->
-                    <button type="button" onclick="toggleTheme()" aria-label="Toggle color theme"
-                        class="lg:hidden p-2.5 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-700 transition shrink-0">
-                        <span class="theme-icon-sun hidden dark:inline">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                        <button type="button" id="toggleHeaderBtn" onclick="toggleHeader()" title="Toggle Header">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" fill="none" viewBox="0 0 20 20"
+                                stroke="currentColor" stroke-width="1">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
                             </svg>
-                        </span>
-                        <span class="theme-icon-moon inline dark:hidden">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-                            </svg>
-                        </span>
-                    </button>
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Action Controls -->
                 <div class="flex flex-wrap items-center gap-2 no-print">
-                    <!-- Filter Mode Switcher: Highlight vs Isolate -->
-                    <div class="inline-flex rounded-xl bg-slate-100 dark:bg-zinc-800 p-1 border border-slate-200 dark:border-zinc-700" role="group">
-                        <button type="button" id="btnModeHighlight" onclick="setFilterMode('highlight')"
-                            class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white dark:bg-zinc-700 text-slate-900 dark:text-white shadow-sm transition">
-                            Highlight Mode
-                        </button>
-                        <button type="button" id="btnModeHide" onclick="setFilterMode('hide')"
-                            class="px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white transition">
-                            Isolate Mode
-                        </button>
-                    </div>
-
-                    <!-- Proportional Height Toggle -->
-                    <button type="button" id="btnProportional" onclick="toggleProportional()"
-                        class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-700 transition shadow-sm"
-                        title="Adjust block height proportionally to time duration">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-teal-600 dark:text-teal-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h10M4 18h14" />
-                        </svg>
-                        <span id="proportionalLabel">Proportional Duration</span>
-                    </button>
-
                     <!-- Desktop Dark/Light Mode Toggle -->
                     <button type="button" onclick="toggleTheme()"
                         class="hidden lg:inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-700 transition shadow-sm"
                         title="Switch between Dark Mode and Light Mode">
                         <span class="theme-icon-sun hidden dark:inline-flex items-center gap-1.5">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-amber-400" fill="none"
+                                viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
                             </svg>
                             Light Mode
                         </span>
                         <span class="theme-icon-moon inline-flex dark:hidden items-center gap-1.5">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-700" fill="none"
+                                viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
                             </svg>
                             Dark Mode
                         </span>
                     </button>
-
-                    <!-- Print Button -->
-                    <button type="button" onclick="window.print()"
-                        class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white transition shadow-sm">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-                        </svg>
-                        Print
-                    </button>
                 </div>
             </div>
 
-            <!-- Interactive Category Legend & Filter Bar -->
-            <div class="mt-3.5 pt-3 border-t border-slate-100 dark:border-zinc-800">
+            <!-- Interactive Task Filter & Search Bar -->
+            <div class="mt-3.5 pt-3 border-t border-slate-100 dark:border-zinc-800 header-content-full">
                 <div id="legendContainer" class="flex lg:grid lg:grid-cols-9 gap-2 overflow-x-auto pb-1 lg:pb-0">
                     <!-- Populated dynamically by JS -->
                 </div>
@@ -217,9 +272,26 @@
         </div>
     </header>
 
+    <!-- Full-width Search Bar Below Header -->
+    <div id="searchBarBelowHeader"
+        class="hidden bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md border-b border-slate-200 dark:border-zinc-800 shadow-sm no-print">
+        <div class="max-w-[1640px] mx-auto px-4 sm:px-6 py-3">
+            <div class="relative">
+                <input type="text" id="taskSearchInput" placeholder="Search activities..."
+                    class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 text-slate-900 dark:text-zinc-100 placeholder-slate-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                    class="w-4 h-4 text-slate-400 dark:text-zinc-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                    fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+            </div>
+        </div>
+    </div>
+
     <!-- Main Content: 7-Column Weekly Grid -->
     <main class="flex-1 max-w-[1640px] w-full mx-auto px-4 sm:px-6 py-5 sm:py-6">
-        
+
         <!-- Mobile Day Switcher Pills -->
         <div class="flex lg:hidden items-center gap-2 overflow-x-auto pb-3 mb-2 no-print" id="mobileDayTabs">
             <!-- Populated dynamically by JS -->
@@ -231,28 +303,34 @@
         </div>
 
         <!-- Weekly Hours Allocation Summary -->
-        <section class="mt-7 bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200 dark:border-zinc-800 p-4 sm:p-5 shadow-sm no-print">
+        <section
+            class="mt-7 bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200 dark:border-zinc-800 p-4 sm:p-5 shadow-sm no-print">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                 <div>
                     <h2 class="text-base font-bold text-slate-900 dark:text-white">Weekly Time Allocation</h2>
-                    <p class="text-xs text-slate-500 dark:text-zinc-400">Cumulative scheduled hours from Monday to Sunday (excluding overnight sleep blocks).</p>
+                    <p class="text-xs text-slate-500 dark:text-zinc-400">Cumulative scheduled hours from Monday to
+                        Sunday (excluding overnight sleep blocks).</p>
                 </div>
-                <span id="totalActiveHoursBadge" class="inline-flex items-center px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-zinc-800 text-slate-800 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700 self-start sm:self-auto">
+                <span id="totalActiveHoursBadge"
+                    class="inline-flex items-center px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-zinc-800 text-slate-800 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700 self-start sm:self-auto">
                     Total Scheduled: -
                 </span>
             </div>
-            
+
             <!-- Proportional Progress Bar -->
-            <div id="allocationBar" class="w-full h-3.5 rounded-full overflow-hidden flex bg-slate-200 dark:bg-zinc-800 mb-4"></div>
-            
+            <div id="allocationBar"
+                class="w-full h-3.5 rounded-full overflow-hidden flex bg-slate-200 dark:bg-zinc-800 mb-4"></div>
+
             <!-- Category Breakdown Cards -->
             <div id="summaryCards" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5"></div>
         </section>
     </main>
 
     <!-- Footer -->
-    <footer class="bg-white dark:bg-zinc-900 border-t border-slate-200 dark:border-zinc-800 py-4 px-4 text-center text-xs text-slate-500 dark:text-zinc-500 no-print">
-        Weekly Schedule Planner &bull; Built for focused study, thesis execution, Japanese mastery, and daily farm routines.
+    <footer
+        class="bg-white dark:bg-zinc-900 border-t border-slate-200 dark:border-zinc-800 py-4 px-4 text-center text-xs text-slate-500 dark:text-zinc-500 no-print">
+        Weekly Schedule Planner &bull; Built for focused study, thesis execution, Japanese mastery, and daily farm
+        routines.
     </footer>
 
     <script>
@@ -372,7 +450,7 @@
          */
         const WEEKLY_SCHEDULE = [
             {
-                day: 'SENIN',
+                day: 'Senin',
                 items: [
                     { time: '05.30-06.30', title: 'Sapi pagi', category: 'hijau' },
                     { time: '06.30-07.15', title: 'Mandi + sarapan, berangkat', category: 'abu' },
@@ -393,7 +471,7 @@
                 ]
             },
             {
-                day: 'SELASA',
+                day: 'Selasa',
                 items: [
                     { time: '05.30-06.30', title: 'Sapi pagi', category: 'hijau' },
                     { time: '06.30-07.15', title: 'Mandi + sarapan, berangkat', category: 'abu' },
@@ -413,7 +491,7 @@
                 ]
             },
             {
-                day: 'RABU',
+                day: 'Rabu',
                 items: [
                     { time: '06.00-07.00', title: 'Sapi pagi', category: 'hijau' },
                     { time: '07.00-08.00', title: 'Mandi + sarapan', category: 'abu' },
@@ -432,7 +510,7 @@
                 ]
             },
             {
-                day: 'KAMIS',
+                day: 'Kamis',
                 items: [
                     { time: '05.30-06.30', title: 'Sapi pagi', category: 'hijau' },
                     { time: '06.30-07.15', title: 'Mandi + sarapan, berangkat', category: 'abu' },
@@ -453,7 +531,7 @@
                 ]
             },
             {
-                day: 'JUMAT',
+                day: 'Jumat',
                 items: [
                     { time: '06.00-07.00', title: 'Sapi pagi', category: 'hijau' },
                     { time: '07.00-08.00', title: 'Mandi + sarapan', category: 'abu' },
@@ -472,7 +550,7 @@
                 ]
             },
             {
-                day: 'SABTU',
+                day: 'Sabtu',
                 items: [
                     { time: '06.00-07.00', title: 'Sapi pagi', category: 'hijau' },
                     { time: '07.00-08.00', title: 'Mandi + sarapan', category: 'abu' },
@@ -489,7 +567,7 @@
                 ]
             },
             {
-                day: 'MINGGU',
+                day: 'Minggu',
                 items: [
                     { time: '06.00-07.00', title: 'Sapi pagi', category: 'hijau' },
                     { time: '07.00-08.00', title: 'Mandi + sarapan', category: 'abu' },
@@ -510,8 +588,9 @@
         // Application State
         let selectedCategory = null; // null means 'All'
         let filterMode = 'highlight'; // 'highlight' or 'hide'
-        let isProportional = true;
+        let isProportional = false; // Always compact view
         let activeMobileDay = 'ALL';
+        let taskSearchQuery = ''; // Search query for task filtering
 
         /**
          * Toggle Dark Mode / Light Mode
@@ -581,11 +660,10 @@
             const allBtn = document.createElement('button');
             allBtn.type = 'button';
             allBtn.onclick = () => selectCategory(null);
-            allBtn.className = `flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold shrink-0 transition border ${
-                isAllSelected
-                    ? 'bg-slate-900 dark:bg-white text-white dark:text-zinc-950 border-slate-900 dark:border-white shadow-sm'
-                    : 'bg-slate-50 dark:bg-zinc-800/80 text-slate-600 dark:text-zinc-300 border-slate-200 dark:border-zinc-700 hover:bg-slate-100 dark:hover:bg-zinc-800'
-            }`;
+            allBtn.className = `flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold shrink-0 transition border ${isAllSelected
+                ? 'bg-slate-900 dark:bg-white text-white dark:text-zinc-950 border-slate-900 dark:border-white shadow-sm'
+                : 'bg-slate-50 dark:bg-zinc-800/80 text-slate-600 dark:text-zinc-300 border-slate-200 dark:border-zinc-700 hover:bg-slate-100 dark:hover:bg-zinc-800'
+                }`;
             allBtn.innerHTML = `<span>All</span>`;
             container.appendChild(allBtn);
 
@@ -598,13 +676,13 @@
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.onclick = () => selectCategory(cat.id);
-                
+
                 const stateStyle = isSelected
                     ? `${cat.ringClass} font-bold shadow-sm`
                     : (selectedCategory ? 'opacity-45 hover:opacity-90' : 'hover:opacity-95');
 
                 btn.className = `flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-left transition-all shrink-0 border border-slate-200/80 dark:border-zinc-800 ${cat.cardBg} ${cat.titleText} ${stateStyle}`;
-                
+
                 btn.innerHTML = `
                     <div class="flex items-center gap-1.5 min-w-0">
                         <span class="w-2.5 h-2.5 rounded-full shrink-0 ${cat.dotColor}"></span>
@@ -632,15 +710,20 @@
                 activeMobileDay = 'ALL';
                 renderMobileDayTabs();
                 renderPlannerGrid();
+                // Scroll to beginning smoothly
+                const grid = document.getElementById('plannerGrid');
+                grid.scrollTo({
+                    left: 0,
+                    behavior: 'smooth'
+                });
             };
-            allBtn.className = `px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 transition ${
-                activeMobileDay === 'ALL'
-                    ? 'bg-emerald-600 text-white shadow-sm'
-                    : 'bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-zinc-800'
-            }`;
+            allBtn.className = `px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 transition ${activeMobileDay === 'ALL'
+                ? 'bg-emerald-600 text-white shadow-sm'
+                : 'bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-zinc-800'
+                }`;
             container.appendChild(allBtn);
 
-            WEEKLY_SCHEDULE.forEach(d => {
+            WEEKLY_SCHEDULE.forEach((d, index) => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.textContent = d.day;
@@ -648,13 +731,31 @@
                     activeMobileDay = d.day;
                     renderMobileDayTabs();
                     renderPlannerGrid();
+                    setTimeout(() => scrollToDayColumn(index), 50);
                 };
-                btn.className = `px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 transition ${
-                    activeMobileDay === d.day
-                        ? 'bg-emerald-600 text-white shadow-sm'
-                        : 'bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-zinc-800'
-                }`;
+                btn.className = `px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 transition ${activeMobileDay === d.day
+                    ? 'bg-emerald-600 text-white shadow-sm'
+                    : 'bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-zinc-800'
+                    }`;
                 container.appendChild(btn);
+            });
+        }
+
+        /**
+         * Smooth scroll to specific day column in mobile view
+         */
+        function scrollToDayColumn(index) {
+            const grid = document.getElementById('plannerGrid');
+            const dayColumns = grid.querySelectorAll('.day-column');
+
+            dayColumns.forEach(col => {
+                if (parseInt(col.dataset.dayIndex) === index) {
+                    const scrollLeft = col.offsetLeft - 16;
+                    grid.scrollTo({
+                        left: scrollLeft,
+                        behavior: 'smooth'
+                    });
+                }
             });
         }
 
@@ -672,15 +773,16 @@
                 grid.className = 'print-grid grid grid-cols-1 gap-3.5 items-start';
             }
 
-            WEEKLY_SCHEDULE.forEach(dayObj => {
+            WEEKLY_SCHEDULE.forEach((dayObj, index) => {
                 if (activeMobileDay !== 'ALL' && activeMobileDay !== dayObj.day) {
                     return;
                 }
 
                 const col = document.createElement('div');
-                col.className = 'day-column bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200 dark:border-zinc-800 shadow-sm p-3 flex flex-col';
+                col.className = 'day-column bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200 dark:border-zinc-800 shadow-sm p-3 flex flex-col max-h-[calc(100vh-200px)] overflow-y-auto';
+                col.dataset.dayIndex = index;
 
-                const isWeekend = dayObj.day === 'SABTU' || dayObj.day === 'MINGGU';
+                const isWeekend = dayObj.day === 'Sabtu' || dayObj.day === 'Minggu';
                 const headerBg = isWeekend
                     ? 'bg-amber-500/10 dark:bg-amber-500/10 border-amber-500/30'
                     : 'bg-slate-100 dark:bg-zinc-800/90 border-slate-200 dark:border-zinc-700/80';
@@ -696,7 +798,14 @@
                     const mins = calculateDurationMinutes(item.time);
                     const isMatch = !selectedCategory || selectedCategory === item.category;
 
+                    // Task search filter
+                    const matchesSearch = taskSearchQuery === '' || item.title.toLowerCase().includes(taskSearchQuery);
+
                     if (!isMatch && filterMode === 'hide') {
+                        return;
+                    }
+
+                    if (!matchesSearch) {
                         return;
                     }
 
@@ -735,13 +844,13 @@
                 if (visibleCount === 0) {
                     cardsHtml = `
                         <div class="py-8 px-3 text-center text-xs text-slate-400 dark:text-zinc-500 italic border border-dashed border-slate-200 dark:border-zinc-800 rounded-xl">
-                            No activities for this category.
+                            ${taskSearchQuery ? 'Tidak ada kegiatan yang cocok dengan pencarian.' : 'No activities for this category.'}
                         </div>
                     `;
                 }
 
                 col.innerHTML = `
-                    <div class="rounded-xl px-3 py-2.5 mb-3 border ${headerBg} flex items-center justify-between">
+                    <div class="rounded-xl px-3 py-2.5 mb-3 border ${headerBg} flex items-center justify-between sticky top-0 z-10 bg-white dark:bg-zinc-900">
                         <h2 class="text-sm font-extrabold tracking-wider ${dayTitleColor}">${dayObj.day}</h2>
                         <span class="text-[10px] font-semibold text-slate-500 dark:text-zinc-400">${dayObj.items.length} blocks</span>
                     </div>
@@ -760,13 +869,13 @@
         function renderSummary() {
             const totals = computeCategoryTotals();
             const activeCategories = ['hijau', 'biru', 'merah', 'kuning', 'teal', 'abu', 'oranye'];
-            
+
             let grandTotalMins = 0;
             activeCategories.forEach(id => {
                 grandTotalMins += totals[id];
             });
 
-            document.getElementById('totalActiveHoursBadge').textContent = 
+            document.getElementById('totalActiveHoursBadge').textContent =
                 `Total Scheduled: ${formatHours(grandTotalMins)}`;
 
             const barContainer = document.getElementById('allocationBar');
@@ -817,43 +926,127 @@
         }
 
         /**
-         * Switch Filter Mode ('highlight' vs 'hide')
+         * Task Search Functionality
          */
-        function setFilterMode(mode) {
-            filterMode = mode;
-            const btnHighlight = document.getElementById('btnModeHighlight');
-            const btnHide = document.getElementById('btnModeHide');
+        function toggleSearch() {
+            const searchBarBelowHeader = document.getElementById('searchBarBelowHeader');
+            const clearBtn = document.getElementById('clearSearchBtn');
+            searchBarBelowHeader.classList.toggle('hidden');
+            clearBtn.classList.toggle('hidden', taskSearchQuery === '');
 
-            const activeClass = 'px-3 py-1.5 text-xs font-semibold rounded-lg bg-white dark:bg-zinc-700 text-slate-900 dark:text-white shadow-sm transition';
-            const inactiveClass = 'px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white transition';
-
-            if (mode === 'highlight') {
-                btnHighlight.className = activeClass;
-                btnHide.className = inactiveClass;
-            } else {
-                btnHide.className = activeClass;
-                btnHighlight.className = inactiveClass;
+            if (!searchBarBelowHeader.classList.contains('hidden')) {
+                document.getElementById('taskSearchInput').focus();
             }
-            renderPlannerGrid();
         }
 
         /**
-         * Toggle Proportional Card Height vs Compact View
+         * Manual Header Toggle Functionality
          */
-        function toggleProportional() {
-            isProportional = !isProportional;
-            const label = document.getElementById('proportionalLabel');
-            label.textContent = isProportional ? 'Proportional Duration' : 'Compact View';
+        function toggleHeader() {
+            const header = document.getElementById('mainHeader');
+            const toggleBtn = document.getElementById('toggleHeaderBtn');
+
+            if (header.classList.contains('header-collapsed')) {
+                // Expand header
+                header.classList.remove('header-collapsed');
+                header.classList.add('header-full');
+                toggleBtn.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M5 15l7-7 7 7" />
+                    </svg>
+                `;
+            } else {
+                // Collapse header
+                header.classList.remove('header-full');
+                header.classList.add('header-collapsed');
+                toggleBtn.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M19 9l-7 7-7-7" />
+                    </svg>
+                `;
+            }
+        }
+
+        function handleTaskSearch(query) {
+            taskSearchQuery = query.toLowerCase().trim();
+            const clearBtn = document.getElementById('clearSearchBtn');
+            clearBtn.classList.toggle('hidden', taskSearchQuery === '');
             renderPlannerGrid();
+        }
+
+        function clearTaskSearch() {
+            const searchInput = document.getElementById('taskSearchInput');
+            searchInput.value = '';
+            handleTaskSearch('');
         }
 
         // Initialize on load
         window.addEventListener('DOMContentLoaded', () => {
+            // Add event listener for search input
+            const searchInput = document.getElementById('taskSearchInput');
+            if (searchInput) {
+                searchInput.addEventListener('input', (e) => handleTaskSearch(e.target.value));
+            }
+
             renderLegend();
             renderMobileDayTabs();
             renderPlannerGrid();
             renderSummary();
+
+            /**
+             * Auto-expand header when reaching bottom of page
+             */
+            window.addEventListener('scroll', () => {
+                const scrollTop = window.scrollY;
+                const windowHeight = window.innerHeight;
+                const documentHeight = document.documentElement.scrollHeight;
+
+                // Check if user has reached the bottom (within 50px)
+                if (scrollTop + windowHeight >= documentHeight - 50) {
+                    const header = document.getElementById('mainHeader');
+                    const toggleBtn = document.getElementById('toggleHeaderBtn');
+
+                    if (header.classList.contains('header-collapsed')) {
+                        // Expand header
+                        header.classList.remove('header-collapsed');
+                        header.classList.add('header-full');
+                        toggleBtn.innerHTML = `
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M5 15l7-7 7 7" />
+                            </svg>
+                        `;
+                    }
+                }
+            });
         });
+
+        /**
+         * Scroll to specific day column
+         */
+        function scrollToDay(dayName) {
+            const dayColumns = document.querySelectorAll('.day-column');
+            dayColumns.forEach(col => {
+                const header = col.querySelector('h2');
+                if (header && header.textContent.trim() === dayName) {
+                    const headerHeight = document.getElementById('mainHeader').offsetHeight;
+                    const offset = headerHeight + 20;
+                    const elementPosition = col.getBoundingClientRect().top;
+                    const offsetPosition = elementPosition + window.pageYOffset - offset;
+
+                    window.scrollTo({
+                        top: offsetPosition,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        }
     </script>
 </body>
+
 </html>
