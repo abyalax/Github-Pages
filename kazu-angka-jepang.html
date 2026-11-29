@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="id" class="antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Kazu — Belajar Angka Jepang</title>
+
+  <!-- iOS Web App / PWA Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Kazu Angka" />
+  <meta name="theme-color" content="#ffffff" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" href="" />
+  <link id="app-manifest" rel="manifest" href="" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons (Standard shadcn/ui icon library) -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Google Fonts: Inter & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@500;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            jp: ['Noto Sans JP', 'sans-serif'],
+          },
+          colors: {
+            border: "hsl(240 5.9% 90%)",
+            input: "hsl(240 5.9% 90%)",
+            ring: "hsl(240 5.9% 10%)",
+            background: "hsl(0 0% 100%)",
+            foreground: "hsl(240 10% 3.9%)",
+            primary: {
+              DEFAULT: "hsl(240 5.9% 10%)",
+              foreground: "hsl(0 0% 98%)",
+            },
+            secondary: {
+              DEFAULT: "hsl(240 4.8% 95.9%)",
+              foreground: "hsl(240 5.9% 10%)",
+            },
+            muted: {
+              DEFAULT: "hsl(240 4.8% 95.9%)",
+              foreground: "hsl(240 3.8% 46.1%)",
+            },
+            accent: {
+              DEFAULT: "hsl(240 4.8% 95.9%)",
+              foreground: "hsl(240 5.9% 10%)",
+            },
+            destructive: {
+              DEFAULT: "hsl(0 84.2% 60.2%)",
+              foreground: "hsl(0 0% 98%)",
+            },
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Safe area utilities for iPhone Notch & Home Indicator */
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+    }
+
+    body {
+      background-color: #fafafa; /* Zinc-50 */
+      color: #09090b; /* Zinc-950 */
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+      padding-top: var(--sat);
+      padding-bottom: calc(76px + var(--sab));
+    }
+
+    .header-safe {
+      padding-top: max(12px, var(--sat));
+    }
+
+    .bottom-nav-safe {
+      padding-bottom: max(10px, var(--sab));
+    }
+
+    /* Hide scrollbar for horizontal tabs */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* shadcn subtle shadow & transitions */
+    .shadcn-card {
+      background: #ffffff;
+      border: 1px solid #e4e4e7; /* Zinc-200 */
+      box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.03);
+    }
+
+    .shadcn-btn {
+      transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .shadcn-btn:active {
+      transform: scale(0.97);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-zinc-900 selection:text-white">
+
+  <!-- Top Sticky Header -->
+  <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-zinc-200 px-4 pb-3 header-safe">
+    <div class="max-w-md mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-zinc-900 text-white flex items-center justify-center font-jp font-bold text-sm shadow-sm">
+          数
+        </div>
+        <div>
+          <h1 class="text-sm font-semibold tracking-tight text-zinc-950 leading-none">Kazu (数字)</h1>
+          <p class="text-[11px] text-zinc-500 mt-0.5">Romaji Angka Bahasa Jepang</p>
+        </div>
+      </div>
+
+      <!-- Install PWA Button (Shows when not in standalone mode) -->
+      <button id="install-trigger" onclick="openInstallModal()" class="shadcn-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium bg-zinc-100 text-zinc-900 border border-zinc-200 hover:bg-zinc-200/70">
+        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+        <span>Install App</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-md w-full mx-auto px-4 pt-4">
+
+    <!-- VIEW 1: BELAJAR (DAFTAR ANGKA) -->
+    <section id="view-learn" class="space-y-4">
+      <!-- shadcn Tabs Control -->
+      <div class="bg-zinc-100 p-1 rounded-lg grid grid-cols-3 gap-1 border border-zinc-200/60">
+        <button onclick="setCategory('basic')" id="cat-basic" class="cat-tab py-1.5 px-2 rounded-md text-xs font-medium transition-all bg-white text-zinc-950 shadow-sm">
+          0 – 10
+        </button>
+        <button onclick="setCategory('tens')" id="cat-tens" class="cat-tab py-1.5 px-2 rounded-md text-xs font-medium transition-all text-zinc-500 hover:text-zinc-900">
+          Belasan & Puluhan
+        </button>
+        <button onclick="setCategory('hundreds')" id="cat-hundreds" class="cat-tab py-1.5 px-2 rounded-md text-xs font-medium transition-all text-zinc-500 hover:text-zinc-900">
+          Ratusan & Ribuan
+        </button>
+      </div>
+
+      <!-- Info Banner -->
+      <div class="shadcn-card rounded-xl p-3 flex items-start gap-2.5 bg-zinc-50/70">
+        <i data-lucide="volume-2" class="w-4 h-4 text-zinc-600 shrink-0 mt-0.5"></i>
+        <p class="text-xs text-zinc-600 leading-relaxed">
+          Ketuk kartu angka untuk mendengarkan pelafalan bahasa Jepang. Angka dengan tanda <span class="inline-flex items-center px-1.5 py-0.2 rounded text-[10px] font-medium bg-amber-100 text-amber-800 border border-amber-200">Pengecualian</span> mengalami perubahan bunyi.
+        </p>
+      </div>
+
+      <!-- Number Cards Grid -->
+      <div id="number-grid" class="grid grid-cols-2 gap-2.5">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- VIEW 2: KONVERTER ANGKA -->
+    <section id="view-converter" class="hidden space-y-4">
+      <div class="shadcn-card rounded-xl p-4 space-y-4">
+        <div>
+          <label for="num-input" class="block text-xs font-medium text-zinc-700 mb-1.5">
+            Masukkan Angka (0 – 99.999)
+          </label>
+          <div class="relative">
+            <input
+              type="number"
+              inputmode="numeric"
+              id="num-input"
+              placeholder="Contoh: 1945"
+              min="0"
+              max="99999"
+              oninput="handleConvert(this.value)"
+              class="w-full h-11 px-3.5 rounded-lg border border-zinc-200 bg-white text-base font-semibold text-zinc-950 placeholder:text-zinc-400 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-zinc-950 focus:border-transparent transition-all"
+            />
+            <button onclick="clearConverter()" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-zinc-400 hover:text-zinc-700 px-1.5 py-1">
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <!-- Result Box -->
+        <div class="rounded-lg bg-zinc-50 border border-zinc-200/80 p-4 space-y-3">
+          <div>
+            <span class="text-[11px] font-medium uppercase tracking-wider text-zinc-400">Romaji</span>
+            <p id="conv-romaji" class="text-xl font-bold text-zinc-950 mt-0.5 tracking-tight">
+              zero / rei
+            </p>
+          </div>
+          <div class="h-px bg-zinc-200/80"></div>
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-[11px] font-medium uppercase tracking-wider text-zinc-400">Kanji & Hiragana</span>
+              <p id="conv-jp" class="text-base font-jp font-medium text-zinc-700 mt-0.5">
+                零 (ぜろ / れい)
+              </p>
+            </div>
+            <button onclick="speakCurrentConversion()" class="shadcn-btn h-9 px-3 rounded-lg bg-zinc-900 text-white text-xs font-medium inline-flex items-center gap-1.5 shadow-sm">
+              <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+              <span>Dengar</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Presets -->
+        <div>
+          <span class="text-[11px] font-medium text-zinc-500 block mb-2">Contoh Cepat:</span>
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="setPreset(4)" class="shadcn-btn px-2.5 py-1 rounded-md text-xs font-medium bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-200">4</button>
+            <button onclick="setPreset(17)" class="shadcn-btn px-2.5 py-1 rounded-md text-xs font-medium bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-200">17</button>
+            <button onclick="setPreset(300)" class="shadcn-btn px-2.5 py-1 rounded-md text-xs font-medium bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-200">300</button>
+            <button onclick="setPreset(600)" class="shadcn-btn px-2.5 py-1 rounded-md text-xs font-medium bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-200">600</button>
+            <button onclick="setPreset(800)" class="shadcn-btn px-2.5 py-1 rounded-md text-xs font-medium bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-200">800</button>
+            <button onclick="setPreset(3000)" class="shadcn-btn px-2.5 py-1 rounded-md text-xs font-medium bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-200">3.000</button>
+            <button onclick="setPreset(8000)" class="shadcn-btn px-2.5 py-1 rounded-md text-xs font-medium bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-200">8.000</button>
+            <button onclick="setPreset(10000)" class="shadcn-btn px-2.5 py-1 rounded-md text-xs font-medium bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-200">10.000</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: KUIS LATIHAN -->
+    <section id="view-quiz" class="hidden space-y-4">
+      <div class="shadcn-card rounded-xl p-5 space-y-5">
+        <div class="flex items-center justify-between">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-zinc-100 text-zinc-800 border border-zinc-200">
+            Tebak Romaji
+          </span>
+          <span class="text-xs font-medium text-zinc-500">
+            Skor: <strong id="quiz-score" class="text-zinc-950">0</strong>
+          </span>
+        </div>
+
+        <div class="text-center py-4 space-y-1">
+          <p class="text-xs text-zinc-500">Apa bahasa Jepang dari angka ini?</p>
+          <div id="quiz-question" class="text-5xl font-bold tracking-tight text-zinc-950 py-2">
+            7
+          </div>
+          <p id="quiz-kanji-hint" class="text-sm font-jp text-zinc-400">七</p>
+        </div>
+
+        <div id="quiz-options" class="grid grid-cols-1 gap-2.5">
+          <!-- Options generated by JS -->
+        </div>
+
+        <div id="quiz-feedback" class="hidden rounded-lg p-3 text-xs font-medium text-center"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation Bar (iOS Tab Bar with Visible Icons) -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-zinc-200 bottom-nav-safe">
+    <div class="max-w-md mx-auto grid grid-cols-3 h-14">
+      <button onclick="switchTab('learn')" id="nav-learn" class="nav-item flex flex-col items-center justify-center gap-1 text-zinc-950">
+        <i data-lucide="book-open" class="w-5 h-5 stroke-[2.25]"></i>
+        <span class="text-[10px] font-semibold">Belajar</span>
+      </button>
+
+      <button onclick="switchTab('converter')" id="nav-converter" class="nav-item flex flex-col items-center justify-center gap-1 text-zinc-400 hover:text-zinc-700">
+        <i data-lucide="calculator" class="w-5 h-5 stroke-[2]"></i>
+        <span class="text-[10px] font-medium">Konverter</span>
+      </button>
+
+      <button onclick="switchTab('quiz')" id="nav-quiz" class="nav-item flex flex-col items-center justify-center gap-1 text-zinc-400 hover:text-zinc-700">
+        <i data-lucide="sparkles" class="w-5 h-5 stroke-[2]"></i>
+        <span class="text-[10px] font-medium">Kuis</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- iOS Install Guide Modal (shadcn Dialog style) -->
+  <div id="install-modal" class="hidden fixed inset-0 z-50 bg-zinc-950/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white border border-zinc-200 rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-200">
+      <div class="flex items-start justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-zinc-900 text-white flex items-center justify-center font-jp font-bold text-base">
+            数
+          </div>
+          <div>
+            <h3 class="text-sm font-semibold text-zinc-950">Install di iPhone</h3>
+            <p class="text-xs text-zinc-500">Gunakan offline seperti aplikasi native</p>
+          </div>
+        </div>
+        <button onclick="closeInstallModal()" class="p-1 rounded-md text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <ol class="space-y-3 text-xs text-zinc-600 bg-zinc-50 p-3.5 rounded-xl border border-zinc-200/80">
+        <li class="flex items-center gap-2.5">
+          <span class="w-5 h-5 rounded-full bg-zinc-900 text-white text-[11px] font-semibold flex items-center justify-center shrink-0">1</span>
+          <span>Buka halaman ini menggunakan browser <strong>Safari</strong> di iPhone.</span>
+        </li>
+        <li class="flex items-center gap-2.5">
+          <span class="w-5 h-5 rounded-full bg-zinc-900 text-white text-[11px] font-semibold flex items-center justify-center shrink-0">2</span>
+          <span>Ketuk tombol <strong>Share</strong> <i data-lucide="share" class="w-3.5 h-3.5 inline text-blue-600 mx-0.5"></i> di bilah menu bawah Safari.</span>
+        </li>
+        <li class="flex items-center gap-2.5">
+          <span class="w-5 h-5 rounded-full bg-zinc-900 text-white text-[11px] font-semibold flex items-center justify-center shrink-0">3</span>
+          <span>Pilih <strong>"Add to Home Screen"</strong> (Tambah ke Layar Utama).</span>
+        </li>
+      </ol>
+
+      <button onclick="closeInstallModal()" class="shadcn-btn w-full h-9 rounded-lg bg-zinc-900 text-white text-xs font-medium">
+        Mengerti
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. DATASET ANGKA BAHASA JEPANG
+    // ==========================================
+    const numberData = {
+      basic: [
+        { num: "0", romaji: "zero / rei", kanji: "零", kana: "ぜろ / れい", note: "" },
+        { num: "1", romaji: "ichi", kanji: "一", kana: "いち", note: "" },
+        { num: "2", romaji: "ni", kanji: "二", kana: "に", note: "" },
+        { num: "3", romaji: "san", kanji: "三", kana: "さん", note: "" },
+        { num: "4", romaji: "yon / shi", kanji: "四", kana: "よん / し", note: "Umum: yon" },
+        { num: "5", romaji: "go", kanji: "五", kana: "ご", note: "" },
+        { num: "6", romaji: "roku", kanji: "六", kana: "ろく", note: "" },
+        { num: "7", romaji: "nana / shichi", kanji: "七", kana: "なな / しち", note: "Umum: nana" },
+        { num: "8", romaji: "hachi", kanji: "八", kana: "はち", note: "" },
+        { num: "9", romaji: "kyuu / ku", kanji: "九", kana: "きゅう / く", note: "Umum: kyuu" },
+        { num: "10", romaji: "juu", kanji: "十", kana: "じゅう", note: "" }
+      ],
+      tens: [
+        { num: "11", romaji: "juu-ichi", kanji: "十一", kana: "じゅういち", note: "10 + 1" },
+        { num: "12", romaji: "juu-ni", kanji: "十二", kana: "じゅうに", note: "10 + 2" },
+        { num: "14", romaji: "juu-yon", kanji: "十四", kana: "じゅうよん", note: "" },
+        { num: "17", romaji: "juu-nana", kanji: "十七", kana: "じゅうなな", note: "" },
+        { num: "20", romaji: "ni-juu", kanji: "二十", kana: "にじゅう", note: "2 × 10" },
+        { num: "30", romaji: "san-juu", kanji: "三十", kana: "さんじゅう", note: "3 × 10" },
+        { num: "40", romaji: "yon-juu", kanji: "四十", kana: "よんじゅう", note: "" },
+        { num: "50", romaji: "go-juu", kanji: "五十", kana: "ごじゅう", note: "" },
+        { num: "60", romaji: "roku-juu", kanji: "六十", kana: "ろくじゅう", note: "" },
+        { num: "70", romaji: "nana-juu", kanji: "七十", kana: "ななじゅう", note: "" },
+        { num: "80", romaji: "hachi-juu", kanji: "八十", kana: "はちじゅう", note: "" },
+        { num: "90", romaji: "kyuu-juu", kanji: "九十", kana: "きゅうじゅう", note: "" }
+      ],
+      hundreds: [
+        { num: "100", romaji: "hyaku", kanji: "百", kana: "ひゃく", note: "" },
+        { num: "200", romaji: "ni-hyaku", kanji: "二百", kana: "にひゃく", note: "" },
+        { num: "300", romaji: "san-byaku", kanji: "三百", kana: "さんびゃく", note: "Pengecualian", exception: true },
+        { num: "600", romaji: "rop-pyaku", kanji: "六百", kana: "ろっぴゃく", note: "Pengecualian", exception: true },
+        { num: "800", romaji: "hap-pyaku", kanji: "八百", kana: "はっぴゃく", note: "Pengecualian", exception: true },
+        { num: "1.000", romaji: "sen", kanji: "千", kana: "せん", note: "" },
+        { num: "3.000", romaji: "san-zen", kanji: "三千", kana: "さんぜん", note: "Pengecualian", exception: true },
+        { num: "8.000", romaji: "has-sen", kanji: "八千", kana: "はっせん", note: "Pengecualian", exception: true },
+        { num: "10.000", romaji: "ichi-man", kanji: "一万", kana: "いちまん", note: "Satuan Man" },
+        { num: "100.000", romaji: "juu-man", kanji: "十万", kana: "じゅうまん", note: "10 × Man" }
+      ]
+    };
+
+    // ==========================================
+    // 2. RENDER KARTU BELAJAR & SPEECH AUDIO
+    // ==========================================
+    function speakJapanese(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const cleanText = text.split('/')[0].trim();
+      const utterance = new SpeechSynthesisUtterance(cleanText);
+      utterance.lang = 'ja-JP';
+      utterance.rate = 0.9;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function setCategory(cat) {
+      document.querySelectorAll('.cat-tab').forEach(btn => {
+        btn.classList.remove('bg-white', 'text-zinc-950', 'shadow-sm');
+        btn.classList.add('text-zinc-500');
+      });
+      const activeBtn = document.getElementById(`cat-${cat}`);
+      activeBtn.classList.add('bg-white', 'text-zinc-950', 'shadow-sm');
+      activeBtn.classList.remove('text-zinc-500');
+
+      const grid = document.getElementById('number-grid');
+      grid.innerHTML = numberData[cat].map(item => `
+        <button onclick="speakJapanese('${item.kana}')" class="shadcn-card shadcn-btn rounded-xl p-3.5 text-left flex flex-col justify-between hover:border-zinc-400 focus:outline-none">
+          <div class="flex items-start justify-between w-full">
+            <span class="text-2xl font-bold tracking-tight text-zinc-950">${item.num}</span>
+            <span class="text-sm font-jp font-medium text-zinc-400">${item.kanji}</span>
+          </div>
+          <div class="mt-3">
+            <p class="text-sm font-semibold text-zinc-900 leading-snug">${item.romaji}</p>
+            <p class="text-[11px] font-jp text-zinc-500 mt-0.5">${item.kana}</p>
+          </div>
+          ${item.note ? `
+            <div class="mt-2 pt-2 border-t border-zinc-100 w-full">
+              <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium ${item.exception ? 'bg-amber-50 text-amber-700 border border-amber-200/80' : 'bg-zinc-100 text-zinc-600'}">
+                ${item.note}
+              </span>
+            </div>
+          ` : ''}
+        </button>
+      `).join('');
+    }
+
+    // ==========================================
+    // 3. KONVERTER ANGKA KE ROMAJI & KANJI
+    // ==========================================
+    let currentConvertedKana = "ぜろ";
+
+    function numberToJapanese(n) {
+      if (n === 0) return { romaji: "zero / rei", kanji: "零", kana: "ぜろ" };
+      if (n < 0 || n > 99999 || isNaN(n)) return { romaji: "Maksimal 99.999", kanji: "-", kana: "" };
+
+      const onesR = ["", "ichi", "ni", "san", "yon", "go", "roku", "nana", "hachi", "kyuu"];
+      const onesK = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九"];
+      const onesH = ["", "いち", "に", "さん", "よん", "ご", "ろく", "なな", "はち", "きゅう"];
+
+      const tensR = ["", "juu", "ni-juu", "san-juu", "yon-juu", "go-juu", "roku-juu", "nana-juu", "hachi-juu", "kyuu-juu"];
+      const tensH = ["", "じゅう", "にじゅう", "さんじゅう", "よんじゅう", "ごじゅう", "ろくじゅう", "ななじゅう", "はちじゅう", "きゅうじゅう"];
+
+      const hundredsR = ["", "hyaku", "ni-hyaku", "san-byaku", "yon-hyaku", "go-hyaku", "rop-pyaku", "nana-hyaku", "hap-pyaku", "kyuu-hyaku"];
+      const hundredsH = ["", "ひゃく", "にひゃく", "さんびゃく", "よんひゃく", "ごひゃく", "ろっぴゃく", "ななひゃく", "はっぴゃく", "きゅうひゃく"];
+
+      const thousandsR = ["", "sen", "ni-sen", "san-zen", "yon-sen", "go-sen", "roku-sen", "nana-sen", "has-sen", "kyuu-sen"];
+      const thousandsH = ["", "せん", "にせん", "さんぜん", "よんせん", "ごせん", "ろくせん", "ななせん", "はっせん", "きゅうせん"];
+
+      const man = Math.floor(n / 10000);
+      const sen = Math.floor((n % 10000) / 1000);
+      const hyaku = Math.floor((n % 1000) / 100);
+      const juu = Math.floor((n % 100) / 10);
+      const ichi = n % 10;
+
+      let rParts = [], kParts = [], hParts = [];
+
+      if (man > 0) {
+        rParts.push(onesR[man] + "-man");
+        kParts.push(onesK[man] + "万");
+        hParts.push(onesH[man] + "まん");
+      }
+      if (sen > 0) {
+        rParts.push(thousandsR[sen]);
+        kParts.push((sen === 1 ? "" : onesK[sen]) + "千");
+        hParts.push(thousandsH[sen]);
+      }
+      if (hyaku > 0) {
+        rParts.push(hundredsR[hyaku]);
+        kParts.push((hyaku === 1 ? "" : onesK[hyaku]) + "百");
+        hParts.push(hundredsH[hyaku]);
+      }
+      if (juu > 0) {
+        rParts.push(tensR[juu]);
+        kParts.push((juu === 1 ? "" : onesK[juu]) + "十");
+        hParts.push(tensH[juu]);
+      }
+      if (ichi > 0) {
+        rParts.push(onesR[ichi]);
+        kParts.push(onesK[ichi]);
+        hParts.push(onesH[ichi]);
+      }
+
+      return {
+        romaji: rParts.join(" "),
+        kanji: kParts.join(""),
+        kana: hParts.join("")
+      };
+    }
+
+    function handleConvert(val) {
+      const num = val === "" ? 0 : parseInt(val, 10);
+      const res = numberToJapanese(num);
+      document.getElementById('conv-romaji').textContent = res.romaji;
+      document.getElementById('conv-jp').textContent = `${res.kanji} (${res.kana})`;
+      currentConvertedKana = res.kana;
+    }
+
+    function setPreset(num) {
+      const input = document.getElementById('num-input');
+      input.value = num;
+      handleConvert(num);
+      speakCurrentConversion();
+    }
+
+    function clearConverter() {
+      const input = document.getElementById('num-input');
+      input.value = "";
+      handleConvert(0);
+    }
+
+    function speakCurrentConversion() {
+      if (currentConvertedKana) speakJapanese(currentConvertedKana);
+    }
+
+    // ==========================================
+    // 4. KUIS INTERAKTIF
+    // ==========================================
+    let quizScore = 0;
+    let currentQuizAnswer = null;
+
+    function generateQuiz() {
+      const feedback = document.getElementById('quiz-feedback');
+      feedback.classList.add('hidden');
+
+      const pool = [
+        ...numberData.basic.slice(1),
+        ...numberData.tens,
+        ...numberData.hundreds.slice(0, 8)
+      ];
+
+      const target = pool[Math.floor(Math.random() * pool.length)];
+      currentQuizAnswer = target;
+
+      document.getElementById('quiz-question').textContent = target.num;
+      document.getElementById('quiz-kanji-hint').textContent = target.kanji;
+
+      // Pick 2 wrong answers
+      const distractors = pool
+        .filter(item => item.num !== target.num)
+        .sort(() => 0.5 - Math.random())
+        .slice(0, 2);
+
+      const choices = [target, ...distractors].sort(() => 0.5 - Math.random());
+
+      const optionsContainer = document.getElementById('quiz-options');
+      optionsContainer.innerHTML = choices.map(choice => `
+        <button onclick="checkAnswer('${choice.num}', this)" class="quiz-opt-btn shadcn-btn w-full py-3 px-4 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-sm font-semibold text-zinc-900 flex items-center justify-between">
+          <span>${choice.romaji}</span>
+          <span class="text-xs font-jp font-normal text-zinc-400">${choice.kana}</span>
+        </button>
+      `).join('');
+    }
+
+    function checkAnswer(selectedNum, btnElement) {
+      const buttons = document.querySelectorAll('.quiz-opt-btn');
+      buttons.forEach(b => b.disabled = true);
+
+      const feedback = document.getElementById('quiz-feedback');
+      feedback.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-700', 'border-emerald-200', 'bg-red-50', 'text-red-700', 'border-red-200');
+
+      speakJapanese(currentQuizAnswer.kana);
+
+      if (selectedNum === currentQuizAnswer.num) {
+        quizScore += 10;
+        document.getElementById('quiz-score').textContent = quizScore;
+        btnElement.classList.add('border-emerald-500', 'bg-emerald-50/60', 'text-emerald-900');
+        feedback.classList.add('bg-emerald-50', 'text-emerald-700', 'border', 'border-emerald-200');
+        feedback.textContent = `Benar! ${currentQuizAnswer.num} adalah "${currentQuizAnswer.romaji}".`;
+      } else {
+        btnElement.classList.add('border-red-500', 'bg-red-50/60', 'text-red-900');
+        feedback.classList.add('bg-red-50', 'text-red-700', 'border', 'border-red-200');
+        feedback.textContent = `Kurang tepat. Jawaban yang benar: "${currentQuizAnswer.romaji}".`;
+      }
+
+      setTimeout(generateQuiz, 1500);
+    }
+
+    // ==========================================
+    // 5. NAVIGATION & MODAL
+    // ==========================================
+    function switchTab(tabName) {
+      ['learn', 'converter', 'quiz'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.add('hidden');
+        const navBtn = document.getElementById(`nav-${t}`);
+        navBtn.classList.remove('text-zinc-950');
+        navBtn.classList.add('text-zinc-400');
+        navBtn.querySelector('span').classList.replace('font-semibold', 'font-medium');
+      });
+
+      document.getElementById(`view-${tabName}`).classList.remove('hidden');
+      const activeNav = document.getElementById(`nav-${tabName}`);
+      activeNav.classList.add('text-zinc-950');
+      activeNav.classList.remove('text-zinc-400');
+      activeNav.querySelector('span').classList.replace('font-medium', 'font-semibold');
+
+      if (tabName === 'quiz' && !currentQuizAnswer) {
+        generateQuiz();
+      }
+    }
+
+    function openInstallModal() {
+      document.getElementById('install-modal').classList.remove('hidden');
+    }
+
+    function closeInstallModal() {
+      document.getElementById('install-modal').classList.add('hidden');
+    }
+
+    // ==========================================
+    // 6. PWA SETUP: APPLE TOUCH ICON, MANIFEST & SERVICE WORKER
+    // ==========================================
+    function initPWA() {
+      // Hide install button if already running as installed Web App on iOS
+      if (window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches) {
+        document.getElementById('install-trigger').style.display = 'none';
+      }
+
+      // Generate 180x180 Apple Touch Icon via Canvas
+      const canvas = document.createElement('canvas');
+      canvas.width = 180;
+      canvas.height = 180;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#09090b'; // Zinc-950
+      ctx.fillRect(0, 0, 180, 180);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 88px "Noto Sans JP", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('数', 90, 94);
+      const iconDataUrl = canvas.toDataURL('image/png');
+      document.getElementById('apple-touch-icon').href = iconDataUrl;
+
+      // Dynamic Web App Manifest
+      const manifest = {
+        name: "Kazu — Belajar Angka Jepang",
+        short_name: "Kazu Angka",
+        start_url: ".",
+        display: "standalone",
+        background_color: "#ffffff",
+        theme_color: "#ffffff",
+        icons: [
+          {
+            src: iconDataUrl,
+            sizes: "180x180",
+            type: "image/png"
+          }
+        ]
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      document.getElementById('app-manifest').href = URL.createObjectURL(manifestBlob);
+
+      // Register Inline Service Worker for Offline Caching
+      if ('serviceWorker' in navigator) {
+        const swCode = `
+          const CACHE_NAME = 'kazu-jp-v1';
+          const ASSETS = [
+            './',
+            'https://cdn.tailwindcss.com',
+            'https://unpkg.com/lucide@latest'
+          ];
+
+          self.addEventListener('install', (event) => {
+            event.waitUntil(
+              caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {})
+            );
+            self.skipWaiting();
+          });
+
+          self.addEventListener('activate', (event) => {
+            event.waitUntil(self.clients.claim());
+          });
+
+          self.addEventListener('fetch', (event) => {
+            event.respondWith(
+              caches.match(event.request).then((cached) => {
+                return cached || fetch(event.request).then((response) => {
+                  const clone = response.clone();
+                  caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});
+                  return response;
+                }).catch(() => cached);
+              })
+            );
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(swBlob);
+        navigator.serviceWorker.register(swUrl).catch(() => {
+          // Blob SW fallback note: requires HTTP/HTTPS origin
+        });
+      }
+    }
+
+    // Initialize App
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      setCategory('basic');
+      initPWA();
+    });
+  </script>
+</body>
+</html>
