@@ -1,6 +1,6 @@
 {
-    "sonarlint.connectedMode.project": {
-        "connectionId": "abyalax",
-        "projectKey": "abyalax_Github-Pages"
-    }
+  "sonarlint.connectedMode.project": {
+    "connectionId": "abyalax",
+    "projectKey": "abyalax_Github-Pages"
+  }
 }

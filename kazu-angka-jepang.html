@@ -1,17 +1,19 @@
 <!DOCTYPE html>
 <html lang="id" class="antialiased">
+
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Kazu — Belajar Angka Jepang</title>
 
   <!-- iOS Web App / PWA Meta Tags -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Kazu Angka" />
-  <meta name="theme-color" content="#ffffff" />
-  <link id="apple-touch-icon" rel="apple-touch-icon" href="" />
-  <link id="app-manifest" rel="manifest" href="" />
+  <meta name="theme-color" content="#ffffff" id="theme-color-meta" />
+  <link rel="apple-touch-icon" id="apple-touch-icon" href="./icon-192.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -21,10 +23,13 @@
   <!-- Google Fonts: Inter & Noto Sans JP -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@500;700&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@500;700&display=swap"
+    rel="stylesheet">
 
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
@@ -71,8 +76,10 @@
     }
 
     body {
-      background-color: #fafafa; /* Zinc-50 */
-      color: #09090b; /* Zinc-950 */
+      background-color: #fafafa;
+      /* Zinc-50 */
+      color: #09090b;
+      /* Zinc-950 */
       -webkit-tap-highlight-color: transparent;
       overscroll-behavior-y: none;
       padding-top: var(--sat);
@@ -91,6 +98,7 @@
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
+
     .no-scrollbar {
       -ms-overflow-style: none;
       scrollbar-width: none;
@@ -99,25 +107,179 @@
     /* shadcn subtle shadow & transitions */
     .shadcn-card {
       background: #ffffff;
-      border: 1px solid #e4e4e7; /* Zinc-200 */
+      border: 1px solid #e4e4e7;
+      /* Zinc-200 */
       box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.03);
     }
 
     .shadcn-btn {
       transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
     }
+
     .shadcn-btn:active {
       transform: scale(0.97);
     }
+
+    /* Dark mode: shadcn-inspired Zinc palette */
+    html.dark body {
+      background-color: #09090b;
+      color: #fafafa;
+    }
+
+    html.dark .bg-white {
+      background-color: #18181b !important;
+    }
+
+    html.dark .bg-white\/85 {
+      background-color: rgb(24 24 27 / 0.85) !important;
+    }
+
+    html.dark .bg-white\/95 {
+      background-color: rgb(24 24 27 / 0.95) !important;
+    }
+
+    html.dark .bg-zinc-50,
+    html.dark .bg-zinc-50\/70 {
+      background-color: #27272a !important;
+    }
+
+    html.dark .bg-zinc-100 {
+      background-color: #27272a !important;
+    }
+
+    html.dark .bg-zinc-200 {
+      background-color: #3f3f46 !important;
+    }
+
+    html.dark .text-zinc-950,
+    html.dark .text-zinc-900 {
+      color: #fafafa !important;
+    }
+
+    html.dark .text-zinc-800 {
+      color: #e4e4e7 !important;
+    }
+
+    html.dark .text-zinc-700 {
+      color: #d4d4d8 !important;
+    }
+
+    html.dark .text-zinc-600 {
+      color: #a1a1aa !important;
+    }
+
+    html.dark .text-zinc-500,
+    html.dark .text-zinc-400 {
+      color: #a1a1aa !important;
+    }
+
+    html.dark .border-zinc-100,
+    html.dark .border-zinc-200,
+    html.dark .border-zinc-200\/60,
+    html.dark .border-zinc-200\/80 {
+      border-color: #3f3f46 !important;
+    }
+
+    html.dark .shadcn-card {
+      background: #18181b;
+      border-color: #3f3f46;
+      box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+    }
+
+    html.dark input {
+      background: #18181b;
+      color: #fafafa;
+      border-color: #3f3f46;
+    }
+
+    html.dark input::placeholder {
+      color: #71717a;
+    }
+
+    html.dark .hover\:bg-zinc-50:hover,
+    html.dark .hover\:bg-zinc-100:hover {
+      background-color: #27272a !important;
+    }
+
+    html.dark .hover\:bg-zinc-200:hover,
+    html.dark .hover\:bg-zinc-200\/70:hover {
+      background-color: #3f3f46 !important;
+    }
+
+    html.dark .bg-zinc-900 {
+      background-color: #fafafa !important;
+    }
+
+    html.dark .text-white {
+      color: #09090b !important;
+    }
+
+    html.dark .text-zinc-900.bg-zinc-900,
+    html.dark .bg-zinc-900.text-white {
+      color: #09090b !important;
+    }
+
+    html.dark .border-zinc-200\/80 {
+      border-color: #3f3f46 !important;
+    }
+
+    html.dark .divide-zinc-200> :not([hidden])~ :not([hidden]) {
+      border-color: #3f3f46;
+    }
+
+    html.dark #install-modal>div {
+      background: #18181b;
+      border-color: #3f3f46;
+    }
+
+    html.dark .bg-emerald-50 {
+      background-color: rgb(6 78 59 / 0.35) !important;
+    }
+
+    html.dark .text-emerald-700 {
+      color: #6ee7b7 !important;
+    }
+
+    html.dark .border-emerald-200 {
+      border-color: #065f46 !important;
+    }
+
+    html.dark .bg-red-50 {
+      background-color: rgb(127 29 29 / 0.3) !important;
+    }
+
+    html.dark .text-red-700 {
+      color: #fca5a5 !important;
+    }
+
+    html.dark .border-red-200 {
+      border-color: #7f1d1d !important;
+    }
+
+    html.dark .bg-amber-100 {
+      background-color: rgb(120 53 15 / 0.35) !important;
+    }
+
+    html.dark .text-amber-800,
+    html.dark .text-amber-700 {
+      color: #fcd34d !important;
+    }
+
+    html.dark .border-amber-200,
+    html.dark .border-amber-200\/80 {
+      border-color: #92400e !important;
+    }
   </style>
 </head>
+
 <body class="min-h-screen flex flex-col selection:bg-zinc-900 selection:text-white">
 
   <!-- Top Sticky Header -->
   <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-zinc-200 px-4 pb-3 header-safe">
     <div class="max-w-md mx-auto flex items-center justify-between">
       <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-lg bg-zinc-900 text-white flex items-center justify-center font-jp font-bold text-sm shadow-sm">
+        <div
+          class="w-8 h-8 rounded-lg bg-zinc-900 text-white flex items-center justify-center font-jp font-bold text-sm shadow-sm">
           数
         </div>
         <div>
@@ -126,11 +288,18 @@
         </div>
       </div>
 
-      <!-- Install PWA Button (Shows when not in standalone mode) -->
-      <button id="install-trigger" onclick="openInstallModal()" class="shadcn-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium bg-zinc-100 text-zinc-900 border border-zinc-200 hover:bg-zinc-200/70">
-        <i data-lucide="download" class="w-3.5 h-3.5"></i>
-        <span>Install App</span>
-      </button>
+      <div class="flex items-center gap-1.5">
+        <button id="theme-toggle" type="button" onclick="toggleTheme()" aria-label="Aktifkan dark mode"
+          class="shadcn-btn inline-flex items-center justify-center w-8 h-8 rounded-md text-zinc-600 bg-zinc-100 border border-zinc-200 hover:bg-zinc-200/70">
+          <i id="theme-icon" data-lucide="moon" class="w-4 h-4"></i>
+        </button>
+        <!-- Install PWA Button (Shows when not in standalone mode) -->
+        <button id="install-trigger" type="button" onclick="openInstallModal()"
+          class="shadcn-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium bg-zinc-100 text-zinc-900 border border-zinc-200 hover:bg-zinc-200/70">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>Install App</span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -141,13 +310,16 @@
     <section id="view-learn" class="space-y-4">
       <!-- shadcn Tabs Control -->
       <div class="bg-zinc-100 p-1 rounded-lg grid grid-cols-3 gap-1 border border-zinc-200/60">
-        <button onclick="setCategory('basic')" id="cat-basic" class="cat-tab py-1.5 px-2 rounded-md text-xs font-medium transition-all bg-white text-zinc-950 shadow-sm">
+        <button onclick="setCategory('basic')" type="button" id="cat-basic"
+          class="cat-tab py-1.5 px-2 rounded-md text-xs font-medium transition-all bg-white text-zinc-950 shadow-sm">
           0 – 10
         </button>
-        <button onclick="setCategory('tens')" id="cat-tens" class="cat-tab py-1.5 px-2 rounded-md text-xs font-medium transition-all text-zinc-500 hover:text-zinc-900">
+        <button onclick="setCategory('tens')" type="button" id="cat-tens"
+          class="cat-tab py-1.5 px-2 rounded-md text-xs font-medium transition-all text-zinc-500 hover:text-zinc-900">
           Belasan & Puluhan
         </button>
-        <button onclick="setCategory('hundreds')" id="cat-hundreds" class="cat-tab py-1.5 px-2 rounded-md text-xs font-medium transition-all text-zinc-500 hover:text-zinc-900">
+        <button onclick="setCategory('hundreds')" type="button" id="cat-hundreds"
+          class="cat-tab py-1.5 px-2 rounded-md text-xs font-medium transition-all text-zinc-500 hover:text-zinc-900">
           Ratusan & Ribuan
         </button>
       </div>
@@ -156,7 +328,9 @@
       <div class="shadcn-card rounded-xl p-3 flex items-start gap-2.5 bg-zinc-50/70">
         <i data-lucide="volume-2" class="w-4 h-4 text-zinc-600 shrink-0 mt-0.5"></i>
         <p class="text-xs text-zinc-600 leading-relaxed">
-          Ketuk kartu angka untuk mendengarkan pelafalan bahasa Jepang. Angka dengan tanda <span class="inline-flex items-center px-1.5 py-0.2 rounded text-[10px] font-medium bg-amber-100 text-amber-800 border border-amber-200">Pengecualian</span> mengalami perubahan bunyi.
+          Ketuk kartu angka untuk mendengarkan pelafalan bahasa Jepang. Angka dengan tanda <span
+            class="inline-flex items-center px-1.5 py-0.2 rounded text-[10px] font-medium bg-amber-100 text-amber-800 border border-amber-200">Pengecualian</span>
+          mengalami perubahan bunyi.
         </p>
       </div>
 
@@ -174,17 +348,11 @@
             Masukkan Angka (0 – 99.999)
           </label>
           <div class="relative">
-            <input
-              type="number"
-              inputmode="numeric"
-              id="num-input"
-              placeholder="Contoh: 1945"
-              min="0"
-              max="99999"
+            <input type="number" inputmode="numeric" id="num-input" placeholder="Contoh: 1945" min="0" max="99999"
               oninput="handleConvert(this.value)"
-              class="w-full h-11 px-3.5 rounded-lg border border-zinc-200 bg-white text-base font-semibold text-zinc-950 placeholder:text-zinc-400 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-zinc-950 focus:border-transparent transition-all"
-            />
-            <button onclick="clearConverter()" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-zinc-400 hover:text-zinc-700 px-1.5 py-1">
+              class="w-full h-11 px-3.5 rounded-lg border border-zinc-200 bg-white text-base font-semibold text-zinc-950 placeholder:text-zinc-400 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-zinc-950 focus:border-transparent transition-all" />
+            <button onclick="_clearConverter()" type="button"
+              class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-zinc-400 hover:text-zinc-700 px-1.5 py-1">
               Reset
             </button>
           </div>
@@ -206,7 +374,8 @@
                 零 (ぜろ / れい)
               </p>
             </div>
-            <button onclick="speakCurrentConversion()" class="shadcn-btn h-9 px-3 rounded-lg bg-zinc-900 text-white text-xs font-medium inline-flex items-center gap-1.5 shadow-sm">
+            <button onclick="speakCurrentConversion()" type="button"
+              class="shadcn-btn h-9 px-3 rounded-lg bg-zinc-900 text-white text-xs font-medium inline-flex items-center gap-1.5 shadow-sm">
               <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
               <span>Dengar</span>
             </button>
@@ -217,14 +386,22 @@
         <div>
           <span class="text-[11px] font-medium text-zinc-500 block mb-2">Contoh Cepat:</span>
           <div class="flex flex-wrap gap-1.5">
-            <button onclick="setPreset(4)" class="shadcn-btn px-2.5 py-1 rounded-md text-xs font-medium bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-200">4</button>
-            <button onclick="setPreset(17)" class="shadcn-btn px-2.5 py-1 rounded-md text-xs font-medium bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-200">17</button>
-            <button onclick="setPreset(300)" class="shadcn-btn px-2.5 py-1 rounded-md text-xs font-medium bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-200">300</button>
-            <button onclick="setPreset(600)" class="shadcn-btn px-2.5 py-1 rounded-md text-xs font-medium bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-200">600</button>
-            <button onclick="setPreset(800)" class="shadcn-btn px-2.5 py-1 rounded-md text-xs font-medium bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-200">800</button>
-            <button onclick="setPreset(3000)" class="shadcn-btn px-2.5 py-1 rounded-md text-xs font-medium bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-200">3.000</button>
-            <button onclick="setPreset(8000)" class="shadcn-btn px-2.5 py-1 rounded-md text-xs font-medium bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-200">8.000</button>
-            <button onclick="setPreset(10000)" class="shadcn-btn px-2.5 py-1 rounded-md text-xs font-medium bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-200">10.000</button>
+            <button onclick="_setPreset(4)" type="button"
+              class="shadcn-btn px-2.5 py-1 rounded-md text-xs font-medium bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-200">4</button>
+            <button onclick="_setPreset(17)" type="button"
+              class="shadcn-btn px-2.5 py-1 rounded-md text-xs font-medium bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-200">17</button>
+            <button onclick="_setPreset(300)" type="button"
+              class="shadcn-btn px-2.5 py-1 rounded-md text-xs font-medium bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-200">300</button>
+            <button onclick="_setPreset(600)" type="button"
+              class="shadcn-btn px-2.5 py-1 rounded-md text-xs font-medium bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-200">600</button>
+            <button onclick="_setPreset(800)" type="button"
+              class="shadcn-btn px-2.5 py-1 rounded-md text-xs font-medium bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-200">800</button>
+            <button onclick="_setPreset(3000)" type="button"
+              class="shadcn-btn px-2.5 py-1 rounded-md text-xs font-medium bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-200">3.000</button>
+            <button onclick="_setPreset(8000)" type="button"
+              class="shadcn-btn px-2.5 py-1 rounded-md text-xs font-medium bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-200">8.000</button>
+            <button onclick="_setPreset(10000)" type="button"
+              class="shadcn-btn px-2.5 py-1 rounded-md text-xs font-medium bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-200">10.000</button>
           </div>
         </div>
       </div>
@@ -234,7 +411,8 @@
     <section id="view-quiz" class="hidden space-y-4">
       <div class="shadcn-card rounded-xl p-5 space-y-5">
         <div class="flex items-center justify-between">
-          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-zinc-100 text-zinc-800 border border-zinc-200">
+          <span
+            class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-zinc-100 text-zinc-800 border border-zinc-200">
             Tebak Romaji
           </span>
           <span class="text-xs font-medium text-zinc-500">
@@ -263,17 +441,20 @@
   <!-- Bottom Navigation Bar (iOS Tab Bar with Visible Icons) -->
   <nav class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-zinc-200 bottom-nav-safe">
     <div class="max-w-md mx-auto grid grid-cols-3 h-14">
-      <button onclick="switchTab('learn')" id="nav-learn" class="nav-item flex flex-col items-center justify-center gap-1 text-zinc-950">
+      <button onclick="_switchTab('learn')" type="button" id="nav-learn"
+        class="nav-item flex flex-col items-center justify-center gap-1 text-zinc-950">
         <i data-lucide="book-open" class="w-5 h-5 stroke-[2.25]"></i>
         <span class="text-[10px] font-semibold">Belajar</span>
       </button>
 
-      <button onclick="switchTab('converter')" id="nav-converter" class="nav-item flex flex-col items-center justify-center gap-1 text-zinc-400 hover:text-zinc-700">
+      <button onclick="_switchTab('converter')" type="button" id="nav-converter"
+        class="nav-item flex flex-col items-center justify-center gap-1 text-zinc-400 hover:text-zinc-700">
         <i data-lucide="calculator" class="w-5 h-5 stroke-[2]"></i>
         <span class="text-[10px] font-medium">Konverter</span>
       </button>
 
-      <button onclick="switchTab('quiz')" id="nav-quiz" class="nav-item flex flex-col items-center justify-center gap-1 text-zinc-400 hover:text-zinc-700">
+      <button onclick="_switchTab('quiz')" type="button" id="nav-quiz"
+        class="nav-item flex flex-col items-center justify-center gap-1 text-zinc-400 hover:text-zinc-700">
         <i data-lucide="sparkles" class="w-5 h-5 stroke-[2]"></i>
         <span class="text-[10px] font-medium">Kuis</span>
       </button>
@@ -281,11 +462,14 @@
   </nav>
 
   <!-- iOS Install Guide Modal (shadcn Dialog style) -->
-  <div id="install-modal" class="hidden fixed inset-0 z-50 bg-zinc-950/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
-    <div class="bg-white border border-zinc-200 rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-200">
+  <div id="install-modal"
+    class="hidden fixed inset-0 z-50 bg-zinc-950/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+    <div
+      class="bg-white border border-zinc-200 rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-200">
       <div class="flex items-start justify-between">
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-zinc-900 text-white flex items-center justify-center font-jp font-bold text-base">
+          <div
+            class="w-9 h-9 rounded-xl bg-zinc-900 text-white flex items-center justify-center font-jp font-bold text-base">
             数
           </div>
           <div>
@@ -293,36 +477,40 @@
             <p class="text-xs text-zinc-500">Gunakan offline seperti aplikasi native</p>
           </div>
         </div>
-        <button onclick="closeInstallModal()" class="p-1 rounded-md text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100">
+        <button onclick="closeInstallModal()" type="button"
+          class="p-1 rounded-md text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
 
       <ol class="space-y-3 text-xs text-zinc-600 bg-zinc-50 p-3.5 rounded-xl border border-zinc-200/80">
         <li class="flex items-center gap-2.5">
-          <span class="w-5 h-5 rounded-full bg-zinc-900 text-white text-[11px] font-semibold flex items-center justify-center shrink-0">1</span>
+          <span
+            class="w-5 h-5 rounded-full bg-zinc-900 text-white text-[11px] font-semibold flex items-center justify-center shrink-0">1</span>
           <span>Buka halaman ini menggunakan browser <strong>Safari</strong> di iPhone.</span>
         </li>
         <li class="flex items-center gap-2.5">
-          <span class="w-5 h-5 rounded-full bg-zinc-900 text-white text-[11px] font-semibold flex items-center justify-center shrink-0">2</span>
-          <span>Ketuk tombol <strong>Share</strong> <i data-lucide="share" class="w-3.5 h-3.5 inline text-blue-600 mx-0.5"></i> di bilah menu bawah Safari.</span>
+          <span
+            class="w-5 h-5 rounded-full bg-zinc-900 text-white text-[11px] font-semibold flex items-center justify-center shrink-0">2</span>
+          <span>Ketuk tombol <strong>Share</strong> <i data-lucide="share"
+              class="w-3.5 h-3.5 inline text-blue-600 mx-0.5"></i> di bilah menu bawah Safari.</span>
         </li>
         <li class="flex items-center gap-2.5">
-          <span class="w-5 h-5 rounded-full bg-zinc-900 text-white text-[11px] font-semibold flex items-center justify-center shrink-0">3</span>
+          <span
+            class="w-5 h-5 rounded-full bg-zinc-900 text-white text-[11px] font-semibold flex items-center justify-center shrink-0">3</span>
           <span>Pilih <strong>"Add to Home Screen"</strong> (Tambah ke Layar Utama).</span>
         </li>
       </ol>
 
-      <button onclick="closeInstallModal()" class="shadcn-btn w-full h-9 rounded-lg bg-zinc-900 text-white text-xs font-medium">
+      <button onclick="closeInstallModal()" type="button"
+        class="shadcn-btn w-full h-9 rounded-lg bg-zinc-900 text-white text-xs font-medium">
         Mengerti
       </button>
     </div>
   </div>
 
   <script>
-    // ==========================================
     // 1. DATASET ANGKA BAHASA JEPANG
-    // ==========================================
     const numberData = {
       basic: [
         { num: "0", romaji: "zero / rei", kanji: "零", kana: "ぜろ / れい", note: "" },
@@ -365,9 +553,7 @@
       ]
     };
 
-    // ==========================================
     // 2. RENDER KARTU BELAJAR & SPEECH AUDIO
-    // ==========================================
     function speakJapanese(text) {
       if (!('speechSynthesis' in window)) return;
       window.speechSynthesis.cancel();
@@ -389,34 +575,32 @@
 
       const grid = document.getElementById('number-grid');
       grid.innerHTML = numberData[cat].map(item => `
-        <button onclick="speakJapanese('${item.kana}')" class="shadcn-card shadcn-btn rounded-xl p-3.5 text-left flex flex-col justify-between hover:border-zinc-400 focus:outline-none">
-          <div class="flex items-start justify-between w-full">
-            <span class="text-2xl font-bold tracking-tight text-zinc-950">${item.num}</span>
-            <span class="text-sm font-jp font-medium text-zinc-400">${item.kanji}</span>
-          </div>
-          <div class="mt-3">
-            <p class="text-sm font-semibold text-zinc-900 leading-snug">${item.romaji}</p>
-            <p class="text-[11px] font-jp text-zinc-500 mt-0.5">${item.kana}</p>
-          </div>
-          ${item.note ? `
-            <div class="mt-2 pt-2 border-t border-zinc-100 w-full">
-              <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium ${item.exception ? 'bg-amber-50 text-amber-700 border border-amber-200/80' : 'bg-zinc-100 text-zinc-600'}">
-                ${item.note}
-              </span>
-            </div>
-          ` : ''}
-        </button>
-      `).join('');
+                        <button onclick="speakJapanese('${item.kana}')" class="shadcn-card shadcn-btn rounded-xl p-3.5 text-left flex flex-col justify-between hover:border-zinc-400 focus:outline-none">
+                          <div class="flex items-start justify-between w-full">
+                            <span class="text-2xl font-bold tracking-tight text-zinc-950">${item.num}</span>
+                            <span class="text-sm font-jp font-medium text-zinc-400">${item.kanji}</span>
+                          </div>
+                          <div class="mt-3">
+                            <p class="text-sm font-semibold text-zinc-900 leading-snug">${item.romaji}</p>
+                            <p class="text-[11px] font-jp text-zinc-500 mt-0.5">${item.kana}</p>
+                          </div>
+                          ${item.note ? `
+                            <div class="mt-2 pt-2 border-t border-zinc-100 w-full">
+                              <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium ${item.exception ? 'bg-amber-50 text-amber-700 border border-amber-200/80' : 'bg-zinc-100 text-zinc-600'}">
+                                ${item.note}
+                              </span>
+                            </div>
+                          ` : ''}
+                        </button>
+                      `).join('');
     }
 
-    // ==========================================
     // 3. KONVERTER ANGKA KE ROMAJI & KANJI
-    // ==========================================
     let currentConvertedKana = "ぜろ";
 
     function numberToJapanese(n) {
       if (n === 0) return { romaji: "zero / rei", kanji: "零", kana: "ぜろ" };
-      if (n < 0 || n > 99999 || isNaN(n)) return { romaji: "Maksimal 99.999", kanji: "-", kana: "" };
+      if (n < 0 || n > 99999 || Number.isNaN(n)) return { romaji: "Maksimal 99.999", kanji: "-", kana: "" };
 
       const onesR = ["", "ichi", "ni", "san", "yon", "go", "roku", "nana", "hachi", "kyuu"];
       const onesK = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九"];
@@ -437,26 +621,26 @@
       const juu = Math.floor((n % 100) / 10);
       const ichi = n % 10;
 
-      let rParts = [], kParts = [], hParts = [];
+      const rParts = [], kParts = [], hParts = [];
 
       if (man > 0) {
-        rParts.push(onesR[man] + "-man");
-        kParts.push(onesK[man] + "万");
-        hParts.push(onesH[man] + "まん");
+        rParts.push(`${onesR[man]}-man`);
+        kParts.push(`${onesK[man]}万`);
+        hParts.push(`${onesH[man]}まん`);
       }
       if (sen > 0) {
         rParts.push(thousandsR[sen]);
-        kParts.push((sen === 1 ? "" : onesK[sen]) + "千");
+        kParts.push(`${sen === 1 ? "" : onesK[sen]}千`);
         hParts.push(thousandsH[sen]);
       }
       if (hyaku > 0) {
         rParts.push(hundredsR[hyaku]);
-        kParts.push((hyaku === 1 ? "" : onesK[hyaku]) + "百");
+        kParts.push(`${hyaku === 1 ? "" : onesK[hyaku]}百`);
         hParts.push(hundredsH[hyaku]);
       }
       if (juu > 0) {
         rParts.push(tensR[juu]);
-        kParts.push((juu === 1 ? "" : onesK[juu]) + "十");
+        kParts.push(`${juu === 1 ? "" : onesK[juu]}十`);
         hParts.push(tensH[juu]);
       }
       if (ichi > 0) {
@@ -473,21 +657,21 @@
     }
 
     function handleConvert(val) {
-      const num = val === "" ? 0 : parseInt(val, 10);
+      const num = val === "" ? 0 : Number.parseInt(val, 10);
       const res = numberToJapanese(num);
       document.getElementById('conv-romaji').textContent = res.romaji;
       document.getElementById('conv-jp').textContent = `${res.kanji} (${res.kana})`;
       currentConvertedKana = res.kana;
     }
 
-    function setPreset(num) {
+    function _setPreset(num) {
       const input = document.getElementById('num-input');
       input.value = num;
       handleConvert(num);
       speakCurrentConversion();
     }
 
-    function clearConverter() {
+    function _clearConverter() {
       const input = document.getElementById('num-input');
       input.value = "";
       handleConvert(0);
@@ -497,9 +681,7 @@
       if (currentConvertedKana) speakJapanese(currentConvertedKana);
     }
 
-    // ==========================================
     // 4. KUIS INTERAKTIF
-    // ==========================================
     let quizScore = 0;
     let currentQuizAnswer = null;
 
@@ -529,16 +711,16 @@
 
       const optionsContainer = document.getElementById('quiz-options');
       optionsContainer.innerHTML = choices.map(choice => `
-        <button onclick="checkAnswer('${choice.num}', this)" class="quiz-opt-btn shadcn-btn w-full py-3 px-4 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-sm font-semibold text-zinc-900 flex items-center justify-between">
-          <span>${choice.romaji}</span>
-          <span class="text-xs font-jp font-normal text-zinc-400">${choice.kana}</span>
-        </button>
-      `).join('');
+                        <button onclick="_checkAnswer('${choice.num}', this)" class="quiz-opt-btn shadcn-btn w-full py-3 px-4 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-sm font-semibold text-zinc-900 flex items-center justify-between">
+                          <span>${choice.romaji}</span>
+                          <span class="text-xs font-jp font-normal text-zinc-400">${choice.kana}</span>
+                        </button>
+                      `).join('');
     }
 
-    function checkAnswer(selectedNum, btnElement) {
+    function _checkAnswer(selectedNum, btnElement) {
       const buttons = document.querySelectorAll('.quiz-opt-btn');
-      buttons.forEach(b => b.disabled = true);
+      buttons.forEach(b => { b.disabled = true });
 
       const feedback = document.getElementById('quiz-feedback');
       feedback.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-700', 'border-emerald-200', 'bg-red-50', 'text-red-700', 'border-red-200');
@@ -560,10 +742,8 @@
       setTimeout(generateQuiz, 1500);
     }
 
-    // ==========================================
     // 5. NAVIGATION & MODAL
-    // ==========================================
-    function switchTab(tabName) {
+    function _switchTab(tabName) {
       ['learn', 'converter', 'quiz'].forEach(t => {
         document.getElementById(`view-${t}`).classList.add('hidden');
         const navBtn = document.getElementById(`nav-${t}`);
@@ -583,24 +763,166 @@
       }
     }
 
-    function openInstallModal() {
+    function _openInstallModal() {
       document.getElementById('install-modal').classList.remove('hidden');
     }
 
-    function closeInstallModal() {
+    function _closeInstallModal() {
       document.getElementById('install-modal').classList.add('hidden');
     }
 
-    // ==========================================
-    // 6. PWA SETUP: APPLE TOUCH ICON, MANIFEST & SERVICE WORKER
-    // ==========================================
-    function initPWA() {
-      // Hide install button if already running as installed Web App on iOS
-      if (window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches) {
+    // 6. THEME + PWA SETUP
+    function applyTheme(theme) {
+      const isDark = theme === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      document.getElementById('theme-icon').setAttribute(
+        'data-lucide',
+        isDark ? 'sun' : 'moon'
+      );
+      document.getElementById('theme-toggle').setAttribute(
+        'aria-label',
+        isDark ? 'Aktifkan light mode' : 'Aktifkan dark mode'
+      );
+      document.getElementById('theme-color-meta').setAttribute(
+        'content',
+        isDark ? '#09090b' : '#ffffff'
+      );
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleTheme() {
+      const nextTheme = document.documentElement.classList.contains('dark')
+        ? 'light'
+        : 'dark';
+      localStorage.setItem('kazu-theme', nextTheme);
+      applyTheme(nextTheme);
+    }
+
+    async function initPWA() {
+      const savedTheme = localStorage.getItem('kazu-theme');
+      const systemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      applyTheme(savedTheme || (systemDark ? 'dark' : 'light'));
+
+      const isInstalled =
+        window.navigator.standalone === true ||
+        window.matchMedia('(display-mode: standalone)').matches;
+
+      if (isInstalled) {
         document.getElementById('install-trigger').style.display = 'none';
       }
 
-      // Generate 180x180 Apple Touch Icon via Canvas
+      if (!('serviceWorker' in navigator)) {
+        console.warn('Service Worker tidak didukung browser ini.');
+        return;
+      }
+
+      // Inline Service Worker code
+      const swCode = `
+const CACHE_NAME = "kazu-jp";
+const APP_SHELL = [
+  "./",
+  "./index.html",
+  "./manifest.webmanifest",
+  "./icon-192.png",
+  "./icon-512.png",
+];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches
+      .open(CACHE_NAME)
+      .then((cache) => cache.addAll(APP_SHELL))
+      .then(() => self.skipWaiting()),
+  );
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((key) => key !== CACHE_NAME)
+            .map((key) => caches.delete(key)),
+        ),
+      )
+      .then(() => self.clients.claim()),
+  );
+});
+
+self.addEventListener("fetch", (event) => {
+  const request = event.request;
+  if (request.method !== "GET") return;
+
+  const url = new URL(request.url);
+  const sameOrigin = url.origin === self.location.origin;
+
+  // Navigations: try network first so deployments update, then serve cached app.
+  if (request.mode === "navigate") {
+    event.respondWith(
+      fetch(request)
+        .then(async (response) => {
+          const copy = response.clone();
+          await caches
+            .open(CACHE_NAME)
+            .then((cache) => cache.put("./index.html", copy));
+          return response;
+        })
+        .catch(async () => {
+          return (
+            (await caches.match("./index.html")) ||
+            (await caches.match("./")) ||
+            Response.error()
+          );
+        }),
+    );
+    return;
+  }
+
+  // Same-origin app files are cache-first. External CDN/font assets use
+  // stale-while-revalidate so they become available offline after first load.
+  event.respondWith(
+    caches.match(request).then((cached) => {
+      const network = fetch(request).then(async (response) => {
+        if (response && (response.ok || response.type === "opaque")) {
+          const copy = response.clone();
+          await caches
+            .open(CACHE_NAME)
+            .then((cache) => cache.put(request, copy));
+        }
+        return response;
+      });
+
+      if (cached) {
+        event.waitUntil(network.catch(() => undefined));
+        return cached;
+      }
+
+      return network.catch(() => {
+        if (sameOrigin) return caches.match("./index.html");
+        return Response.error();
+      });
+    }),
+  );
+});
+`;
+
+      try {
+        const blob = new Blob([swCode], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(blob);
+        const registration = await navigator.serviceWorker.register(swUrl, {
+          scope: './'
+        });
+        await navigator.serviceWorker.ready;
+        console.info('Kazu offline worker aktif:', registration.scope);
+      } catch (error) {
+        console.error('Gagal mendaftarkan Service Worker:', error);
+      }
+    }
+
+    // Generate 180x180 Apple Touch Icon via Canvas
+    function generateAppleTouchIcon() {
       const canvas = document.createElement('canvas');
       canvas.width = 180;
       canvas.height = 180;
@@ -614,65 +936,6 @@
       ctx.fillText('数', 90, 94);
       const iconDataUrl = canvas.toDataURL('image/png');
       document.getElementById('apple-touch-icon').href = iconDataUrl;
-
-      // Dynamic Web App Manifest
-      const manifest = {
-        name: "Kazu — Belajar Angka Jepang",
-        short_name: "Kazu Angka",
-        start_url: ".",
-        display: "standalone",
-        background_color: "#ffffff",
-        theme_color: "#ffffff",
-        icons: [
-          {
-            src: iconDataUrl,
-            sizes: "180x180",
-            type: "image/png"
-          }
-        ]
-      };
-      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
-      document.getElementById('app-manifest').href = URL.createObjectURL(manifestBlob);
-
-      // Register Inline Service Worker for Offline Caching
-      if ('serviceWorker' in navigator) {
-        const swCode = `
-          const CACHE_NAME = 'kazu-jp-v1';
-          const ASSETS = [
-            './',
-            'https://cdn.tailwindcss.com',
-            'https://unpkg.com/lucide@latest'
-          ];
-
-          self.addEventListener('install', (event) => {
-            event.waitUntil(
-              caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {})
-            );
-            self.skipWaiting();
-          });
-
-          self.addEventListener('activate', (event) => {
-            event.waitUntil(self.clients.claim());
-          });
-
-          self.addEventListener('fetch', (event) => {
-            event.respondWith(
-              caches.match(event.request).then((cached) => {
-                return cached || fetch(event.request).then((response) => {
-                  const clone = response.clone();
-                  caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});
-                  return response;
-                }).catch(() => cached);
-              })
-            );
-          });
-        `;
-        const swBlob = new Blob([swCode], { type: 'application/javascript' });
-        const swUrl = URL.createObjectURL(swBlob);
-        navigator.serviceWorker.register(swUrl).catch(() => {
-          // Blob SW fallback note: requires HTTP/HTTPS origin
-        });
-      }
     }
 
     // Initialize App
@@ -680,7 +943,9 @@
       lucide.createIcons();
       setCategory('basic');
       initPWA();
+      generateAppleTouchIcon();
     });
   </script>
 </body>
+
 </html>
